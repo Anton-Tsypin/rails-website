@@ -23,6 +23,9 @@ class HomeTest < ActionDispatch::IntegrationTest
     get artwork_path(work)
     assert_response :success
     assert_select "h1", work.name
+    assert_select "#interior[data-size=?]", work.size
+    assert_select "#interior [data-room]", count: 3
+    assert_select "#interior img[alt=?]", work.name
     assert_select "meta[property='og:image']"
     assert_includes response.body, "Демо"
     assert_select ".contact", count: 0

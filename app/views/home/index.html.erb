@@ -1,4 +1,4 @@
-<% content_for :title, @design.title %>
+<% content_for :title, [@exhibition, @design.title].compact.join(" · ") %>
 <% content_for :head do %>
   <%= javascript_include_tag "gallery", defer: true %>
   <%= javascript_include_tag "meadow", defer: true if @design.flock %>
@@ -24,6 +24,15 @@
   <% end %>
 </header>
 <main>
+  <% if @exhibitions.present? %>
+    <nav class="exhibitions" aria-label="Выставки">
+      <strong>Выставки</strong>
+      <%= link_to "Вся галерея", root_path, aria: { current: @exhibition.nil? ? "page" : nil } %>
+      <% @exhibitions.each do |name| %>
+        <%= link_to name, root_path(exhibition: name), aria: { current: @exhibition == name ? "page" : nil } %>
+      <% end %>
+    </nav>
+  <% end %>
   <div class="toolbar">
     <% if @design.filters %>
     <div role="group" aria-label="Жанр" class="filters">
@@ -33,6 +42,7 @@
     </div>
     <% end %>
     <div class="tools">
+      <% if @design.takes_orders? %><a href="#order">Заказать картину ↓</a><% end %>
       <% if @design.profile? %><a href="#artist">О художнице ↓</a><% end %>
       <button id="saved" hidden aria-pressed="false"><%= render "home/heart" %> Избранное <span></span></button>
     </div>
@@ -76,6 +86,7 @@
       <%= render "home/contacts", work: nil %>
     </aside>
   <% end %>
+  <%= render "home/order" if @design.takes_orders? %>
 </main>
 <dialog aria-labelledby="caption">
   <button class="close" aria-label="Закрыть" autofocus>×</button>

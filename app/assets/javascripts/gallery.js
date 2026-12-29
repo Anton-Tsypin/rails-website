@@ -33,6 +33,7 @@
   function show(index) {
     current = (index + selection.length) % selection.length
     const work = selection[current]
+    document.dispatchEvent(new CustomEvent("paintingview", { detail: work.closest(".piece").querySelector("[data-save]").dataset.save }))
     image.src = work.dataset.image
     viewer.querySelector("#more").href = work.href
     image.alt = work.querySelector("img").alt
@@ -67,3 +68,20 @@
     start = null
   }
 })()
+
+const order = document.querySelector("#order")
+if (order) {
+  const [idea, size, example] = order.querySelectorAll("textarea, input, select")
+  const links = [...order.querySelectorAll("a")].map(link => [link, link.href])
+  function prepareOrder() {
+    const text = ["Здравствуйте! Хочу заказать картину.", idea.value.trim(), size.value.trim(),
+      example.value && "Пример: " + example.value].filter(Boolean).join("\n")
+    for (const [link, base] of links) {
+      const key = base.startsWith("mailto:") ? "&body=" : "?text="
+      link.href = base + key + encodeURIComponent(text)
+    }
+  }
+  order.addEventListener("input", prepareOrder)
+  window.addEventListener("pageshow", prepareOrder)
+  prepareOrder()
+}

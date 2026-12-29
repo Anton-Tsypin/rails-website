@@ -23,6 +23,7 @@
       for (const key of ["artist_name", "bio", "contact_email", "telegram"]) {
         if (!(key in data)) data[key] = form.querySelector("#design_" + key).value
       }
+      if (!("commissions" in data)) data.commissions = false
       const fields = [...form.querySelectorAll("[id^=design_]")]
       for (const field of fields) {
         const val = data[field.id.slice(7)]

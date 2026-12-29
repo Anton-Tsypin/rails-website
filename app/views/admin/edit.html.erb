@@ -23,6 +23,8 @@
         <label>О художнице и заказах<%= f.text_area :bio, maxlength: 2000, rows: 6 %></label>
         <label>Почта для обращений<%= f.email_field :contact_email, maxlength: 254 %></label>
         <label>Telegram<%= f.text_field :telegram, placeholder: "@username", pattern: "@?[a-zA-Z][a-zA-Z0-9_]{4,31}" %></label>
+        <label><%= f.check_box :commissions %> Принимаю индивидуальные заказы</label>
+        <small>Форма заказа появится после заполнения контактов.</small><br>
         <small>Укажите имя пользователя без ссылки. Для связи достаточно одного канала.</small>
       </details>
       <details open>

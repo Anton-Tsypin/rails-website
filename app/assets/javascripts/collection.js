@@ -2,6 +2,17 @@
   const key = "gallery.saved"
   const buttons = [...document.querySelectorAll("[data-save]")]
   const toggle = document.querySelector("#saved")
+  function count(id, event) {
+    const token = document.querySelector('meta[name="csrf-token"]')?.content
+    if (!token || window.top !== window) return
+    fetch("/works/" + id + "/interest", {
+      method: "POST", headers: { "X-CSRF-Token": token },
+      body: new URLSearchParams({ event }), keepalive: true
+    }).catch(() => {})
+  }
+  document.addEventListener("paintingview", e => count(e.detail, "view"))
+  if (!toggle && buttons.length) count(buttons[0].dataset.save, "view")
+
   let saved = new Set()
   function refresh() {
     try {
@@ -20,7 +31,10 @@
   for (const button of buttons) {
     button.onclick = () => {
       const id = button.dataset.save
-      if (!saved.delete(id)) saved.add(id)
+      if (!saved.delete(id)) {
+        saved.add(id)
+        count(id, "save")
+      }
       try { localStorage.setItem(key, JSON.stringify([...saved])) } catch {}
       refresh()
     }

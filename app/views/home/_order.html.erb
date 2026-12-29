@@ -1,0 +1,26 @@
+<aside id="order">
+  <h2>Картина на заказ</h2>
+  <p>Расскажите о замысле. Сообщение откроется в выбранном приложении, где вы сможете проверить его, добавить фотографии и отправить художнице.</p>
+  <label>Сюжет, настроение и цвета
+    <textarea rows="4" maxlength="500" placeholder="Например, вечернее море в холодных оттенках для гостиной"></textarea>
+  </label>
+  <label>Размер и пожелания по срокам
+    <input maxlength="100" placeholder="Например, 80 × 60 см, к сентябрю">
+  </label>
+  <label>Пример из галереи
+    <select>
+      <option value="">Без примера</option>
+      <% @works.reject(&:demo?).each do |work| %>
+        <option value="<%= artwork_url(work) %>" <%= "selected" if params[:example] == work.id.to_s %>><%= work.name %></option>
+      <% end %>
+    </select>
+  </label>
+  <div class="tools contact">
+    <% if @design.contact_email.present? %>
+      <%= mail_to @design.contact_email, "Открыть почту ↗", subject: "Картина на заказ" %>
+    <% end %>
+    <% if @design.telegram.present? %>
+      <%= link_to "Открыть Telegram ↗", "https://t.me/#{@design.telegram}", rel: "noreferrer" %>
+    <% end %>
+  </div>
+</aside>

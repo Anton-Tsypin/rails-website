@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_07_03_000000) do
+ActiveRecord::Schema[8.1].define(version: 2026_07_04_000000) do
   create_table "admin_sessions", force: :cascade do |t|
     t.datetime "expires_at", null: false
   end
@@ -36,6 +36,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_07_03_000000) do
     t.text "bio", default: "", null: false
     t.string "contact_email", default: "", null: false
     t.string "telegram", default: "", null: false
+    t.boolean "commissions", default: false, null: false
   end
 
   create_table "painting_images", force: :cascade do |t|
@@ -63,6 +64,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_07_03_000000) do
     t.text "story", default: "", null: false
     t.integer "year"
     t.string "availability", default: "inquire", null: false
+    t.string "exhibition", default: "", null: false
+    t.bigint "views_count", default: 0, null: false
+    t.bigint "saves_count", default: 0, null: false
   end
 
   add_foreign_key "painting_images", "paintings", on_delete: :cascade

@@ -1,0 +1,33 @@
+<dialog id="interior" aria-labelledby="room-title" data-size="<%= @work.size %>">
+  <div class="room-head">
+    <h2 id="room-title"><%= @work.name %> · <%= @work.size %> см</h2>
+    <form method="dialog"><button autofocus aria-label="Закрыть">×</button></form>
+  </div>
+  <div class="wall" data-scene="living" data-background="<%= image_path('interiors.webp') %>">
+    <%= image_tag preview_path(@work), alt: @work.name, draggable: false, tabindex: 0, aria: { describedby: "move-tip" } %>
+  </div>
+  <div class="room-options">
+    <div class="tools">
+      <button data-room="living" aria-pressed="true">Гостиная</button>
+      <button data-room="bed" aria-pressed="false">Спальня</button>
+      <button data-room="photo" aria-pressed="false">Своё фото</button>
+      <input type="file" hidden accept="image/jpeg,image/webp,image/png">
+      <label>Рама
+        <select id="frame">
+          <option value="none">Без рамы</option>
+          <option value="oak">Дуб</option>
+          <option value="black">Чёрная</option>
+          <option value="white">Белая</option>
+        </select>
+      </label>
+      <button id="reset-room">По центру</button>
+    </div>
+    <div id="calibrate" hidden>
+      <label>Ширина стены в кадре, см <input type="number" value="350" min="10" max="5000" step="any"></label>
+      <small>Снимите стену прямо и укажите расстояние от левого края снимка до правого на уровне картины.</small>
+    </div>
+    <p role="status" hidden></p>
+    <small id="move-tip">Перемещайте картину пальцем, мышью или стрелками. Масштаб приблизительный.</small>
+    <small>Фото комнаты остаётся в браузере. Подойдут JPEG, PNG или WebP до 15 МБ.</small>
+  </div>
+</dialog>

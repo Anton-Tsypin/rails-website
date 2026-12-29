@@ -187,3 +187,56 @@ dialog img { object-fit: contain; max-height: calc(100dvh - 220px) }
 }
 .piece-link { display: inline-block; font-size: 14px; font-weight: 600; margin-top: 12px }
 .piece-link:hover { text-decoration: underline; text-underline-offset: 4px }
+
+#try-room { background: var(--ink); color: var(--paper); padding: 13px 22px }
+#interior {
+  width: min(960px, 96vw, max(680px, 112dvh)); max-width: 96vw; max-height: 96dvh;
+  background: var(--paper); color: var(--ink); border-radius: 15px; overscroll-behavior: contain
+}
+#interior[open] { display: block }
+#interior::backdrop { background: #101411ce }
+.room-head { display: flex; align-items: center; justify-content: space-between; padding: 4px 10px 4px 22px }
+.room-head h2 { font-size: 18px; margin: 6px 0; overflow-wrap: anywhere }
+.wall {
+  position: relative; margin: auto; overflow: hidden; background: #ddd9cf no-repeat center top / 100% auto;
+  aspect-ratio: 1122/728; container-type: inline-size; user-select: none
+}
+.wall[data-scene=bed] { background-position: center bottom; aspect-ratio: 1122/669 }
+.wall[data-scene=photo] { background-size: 100% 100% }
+#interior img {
+  position: absolute; max-height: none; transform: translate(-50%, -50%); cursor: grab; touch-action: none;
+  object-fit: contain; box-shadow: .13cqw .25cqw .4cqw #24150855, .45cqw .85cqw 1.3cqw #24150844;
+  background: #faf7ee; -webkit-user-drag: none
+}
+#interior img:active { cursor: grabbing }
+#interior img[data-frame=oak] { outline: .65cqw solid #a07247 }
+#interior img[data-frame=black] { outline: .55cqw solid #231f1d }
+#interior img[data-frame=white] { outline: .65cqw solid #fffdf7 }
+#interior img:focus-visible { border: 2px dashed #308dea }
+.room-options { padding: 18px 22px }
+.room-options .tools { margin-bottom: 12px }
+#interior .tools button { width: auto; height: auto; font-size: 14px }
+#interior .tools label { margin-left: auto }
+.room-options input, .room-options select {
+  font: inherit; background: var(--paper); color: inherit; padding: 9px; border-radius: 8px; border: 1px solid #84878088
+}
+.room-options input { width: 90px }
+.room-options small { display: block; margin-top: 5px; text-wrap: pretty }
+#calibrate { margin-bottom: 14px; font-size: 14px }
+@media(max-width: 640px) {
+  .room-options { padding: 14px 12px }
+  #interior .tools label { margin-left: 0 }
+  #interior .tools button { font-size: 13px; padding: 8px 10px }
+  .room-head h2 { font-size: 16px }
+}
+
+.exhibitions { display: flex; gap: 18px; flex-wrap: wrap; padding: 24px 0; border-bottom: 1px solid #747b7144 }
+.exhibitions a { cursor: pointer; overflow-wrap: anywhere }
+.exhibitions a:hover, .exhibitions [aria-current] { text-decoration: underline; text-underline-offset: 6px }
+#order { max-width: 720px; margin: 48px auto 0; padding: clamp(16px,4vw,40px); background: var(--sky); border-radius: 16px; line-height: 1.5 }
+#order h2 { margin: 0 }
+#order label { display: block; margin-top: 14px; font-weight: 550 }
+#order :is(input, textarea, select) {
+  display: block; width: 100%; margin-top: 6px; padding: 12px; resize: vertical;
+  font: inherit; font-weight: 400; background: var(--paper); color: inherit; border: 1px solid #747b7160; border-radius: 8px
+}

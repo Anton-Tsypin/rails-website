@@ -1,5 +1,5 @@
 class GallerySetting < ApplicationRecord
-  FIELDS = %i[title subtitle artist_name bio telegram contact_email paper ink sky font columns banner flock filters heading price details viewer].freeze
+  FIELDS = %i[title subtitle artist_name bio telegram contact_email commissions paper ink sky font columns banner flock filters heading price details viewer].freeze
   TAGS = %w[название цена краски размер стиль жанр].freeze
   TOKEN = /\{\{([^{}]+)\}\}/
 
@@ -9,6 +9,10 @@ class GallerySetting < ApplicationRecord
   validates :bio, length: { maximum: 2000 }
   validates :contact_email, length: { maximum: 254 }, format: { with: /\A[a-z0-9._+-]+@[a-z0-9.-]+\.[a-z]{2,}\z/i }, allow_blank: true
   validates :telegram, format: { with: /\A[a-z][a-z0-9_]{4,31}\z/i }, allow_blank: true
+
+  def takes_orders?
+    commissions && (contact_email.present? || telegram.present?)
+  end
 
   def profile?
     [artist_name, bio, contact_email, telegram].any?(&:present?)

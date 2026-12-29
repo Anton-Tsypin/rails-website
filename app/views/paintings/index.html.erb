@@ -5,13 +5,16 @@
     <strong>Всего работ — <%= @paintings.size %></strong>
     <%= link_to "＋ Добавить картину", new_painting_path, class: "primary add" %>
   </div>
+  <small>Счётчики отражают открытия страниц и крупных изображений, а также добавления в избранное. Повторные действия учитываются.</small>
   <% @paintings.each do |work| %>
     <article>
       <%= image_tag(work.demo_file || thumbnail_painting_path(work), alt: "", loading: "lazy") %>
       <div>
         <small><%= work.published? ? "В галерее" : "Черновик" %><%= " · Демо" if work.demo? %></small>
         <h2><%= link_to work.name, edit_painting_path(work) %></h2>
-        <small><%= work.genre %> · <%= work.size %> см</small>
+        <small><%= work.genre %> · <%= work.size %> см</small><br>
+        <small>Просмотры — <%= work.views_count %> · В избранное — <%= work.saves_count %></small>
+        <% if work.exhibition.present? %><br><small>Выставка «<%= work.exhibition %>»</small><% end %>
       </div>
       <div class="row">
         <%= link_to "Изменить", edit_painting_path(work) %>

@@ -1,6 +1,7 @@
 <% content_for :title, [@work.name, @design.artist_name.presence, @design.title].compact.join(" · ") %>
 <% content_for :head do %>
   <%= render "home/theme" %>
+  <%= javascript_include_tag "interior", defer: true %>
   <meta property="og:title" content="<%= content_for(:title) %>">
   <meta property="og:image" content="<%= @work.demo? ? image_url(@work.demo_file) : art_url(@work, 'preview', v: @work.lock_version) %>">
   <meta property="og:description" content="<%= @work.demo? ? 'Демонстрационная работа · ИИ' : (@work.story.presence || @work.description).truncate(180) %>">
@@ -22,12 +23,16 @@
       <% if !@work.demo? && @design.artist_name.present? %>
         <%= link_to @design.artist_name, root_path(anchor: "artist") %>
       <% end %>
+      <% if @work.exhibition.present? %>
+        <p><%= link_to "Выставка «#{@work.exhibition}» ↗", root_path(exhibition: @work.exhibition) %></p>
+      <% end %>
       <p><%= @work.story %></p>
       <dl>
         <% { "Размер" => "#{@work.size} см", "Материалы" => "Холст, #{@work.paint.downcase}", "Стиль" => @work.style }.each do |label, value| %>
           <div><dt><%= label %></dt><dd><%= value %></dd></div>
         <% end %>
       </dl>
+      <div class="tools"><button hidden id="try-room" aria-haspopup="dialog"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 10 12 2l10 8M4 9v12h16V9M9 10h6v6H9z"/></svg>Примерить в интерьере</button></div>
       <h2><%= @design.fill(:price, @work) %></h2>
       <% if @work.demo? %>
         <small>Демо · Изображение создано ИИ. Параметры и цена условные.</small>
@@ -36,6 +41,7 @@
           <small><%= Painting::STATUS.fetch(@work.availability) %></small>
         <% end %>
         <%= render "contacts", work: @work %>
+        <% if @design.takes_orders? %><p><%= link_to "Заказать похожую картину ↗", root_path(example: @work.id, anchor: "order") %></p><% end %>
       <% end %>
     </div>
   </article>
@@ -51,3 +57,4 @@
     </div>
   <% end %>
 </main>
+<%= render "interior" %>
