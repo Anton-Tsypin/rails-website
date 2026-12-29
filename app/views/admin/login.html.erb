@@ -1,0 +1,14 @@
+<% content_for :title, "Вход · Галерея" %>
+<main class="studio login">
+  <div class="panel">
+    <small>УПРАВЛЕНИЕ ГАЛЕРЕЕЙ</small>
+    <h1>Вход</h1>
+    <% if flash[:alert] %><p role="alert"><%= flash[:alert] %></p><% end %>
+    <%= form_with url: admin_login_path do |f| %>
+      <label>Электронная почта<%= f.email_field :email, required: true, autocomplete: "username" %></label>
+      <label>Пароль<%= f.password_field :password, required: true, autocomplete: "current-password" %></label>
+      <button class="primary">Войти</button>
+    <% end %>
+    <%= link_to "← К галерее", root_path %>
+  </div>
+</main>

@@ -4,3 +4,4 @@ gem "sqlite3", "~> 2.1"
 gem "puma", ">= 6"
 gem "propshaft"
 gem "pg", "~> 1.5", group: :production
+gem "bcrypt", "~> 3.1"

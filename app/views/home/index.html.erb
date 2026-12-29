@@ -1,28 +1,46 @@
-<% content_for :title, "Галерея живописи" %>
+<% content_for :title, @design.title %>
 <% content_for :head do %>
-  <%= javascript_include_tag "meadow", "gallery", defer: true %>
+  <%= javascript_include_tag "gallery", defer: true %>
+  <%= javascript_include_tag "meadow", defer: true if @design.flock %>
+  <style>
+    body {
+      --ink: <%= @design.ink %>;
+      --paper: <%= @design.paper %>;
+      --sky: <%= @design.sky %>;
+      --banner: <%= @design.banner %>px;
+      --columns: <%= @design.columns %>;
+      --type: <%= { "sans" => "system-ui", "serif" => "Georgia, serif", "mono" => "monospace" }.fetch(@design.font) %>;
+    }
+  </style>
 <% end %>
 <header>
-  <div id="meadow" aria-hidden="true">
-    <%= image_tag "zyablik.webp", alt: "", hidden: true %>
-  </div>
+  <% if @design.flock %>
+    <div id="meadow" aria-hidden="true">
+      <%= image_tag "zyablik.webp", alt: "", hidden: true %>
+    </div>
+  <% end %>
   <div class="identity">
-    <h1>Галерея живописи</h1>
+    <h1><%= @design.title %></h1>
+    <% if @design.subtitle.present? %><p><%= @design.subtitle %></p><% end %>
   </div>
-  <button hidden id="motion" type="button" aria-label="Приостановить анимацию">
-    <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
-      <path d="M6 4h4v16H6zm8 0h4v16h-4z"/>
-      <path d="M6 3v18l15-9z"/>
-    </svg>
-  </button>
+  <% if @design.flock %>
+    <button hidden id="motion" type="button" aria-label="Приостановить анимацию">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
+        <path d="M6 4h4v16H6zm8 0h4v16h-4z"/>
+        <path d="M6 3v18l15-9z"/>
+      </svg>
+    </button>
+  <% end %>
 </header>
 <main>
   <div class="toolbar">
+    <% if @design.filters %>
     <div role="group" aria-label="Жанр" class="filters">
       <% ["Все работы", *@works.map(&:genre).uniq].each_with_index do |label, index| %>
         <button data-filter="<%= label unless index.zero? %>" aria-pressed="<%= index.zero? %>"><%= label %></button>
       <% end %>
     </div>
+    <% end %>
     <small>Изображения созданы ИИ · параметры и цены условные</small>
   </div>
   <section aria-label="Картины">
@@ -30,11 +48,19 @@
       <a href="<%= image_path "demo-#{work.id}.webp" %>" data-genre="<%= work.genre %>" aria-haspopup="dialog">
         <%= image_tag "demo-#{work.id}.webp", alt: work.description, width: 506, height: 506, loading: i < 3 ? "eager" : "lazy" %>
         <span class="caption">
-          <strong><%= work.name %></strong>
-          <b><%= number_with_delimiter(work.price, delimiter: " ") %> ₽</b>
-          <small>Холст, <%= work.paint.downcase %> · <%= work.size %> см</small>
-          <small><%= work.style %></small>
+          <strong><%= @design.fill(:heading, work) %></strong>
+          <b><%= @design.fill(:price, work) %></b>
+          <% @design.fill(:details, work).lines.each do |line| %>
+            <small><%= line.strip %></small>
+          <% end %>
         </span>
+        <template>
+          <span class="caption">
+            <% @design.fill(:viewer, work).lines.each_with_index do |line, n| %>
+              <%= content_tag(n.zero? ? :strong : :small, line.strip) %>
+            <% end %>
+          </span>
+        </template>
       </a>
     <% end %>
   </section>

@@ -1,0 +1,66 @@
+<% content_for :title, "Оформление · Галерея" %>
+<% content_for :head do %>
+  <%= javascript_include_tag "studio", defer: true %>
+<% end %>
+<main class="studio">
+  <nav>
+    <h1>Оформление</h1>
+    <%= link_to "Открыть сайт ↗", root_path, target: "_blank" %>
+    <%= button_to "Выйти", admin_logout_path, method: :delete %>
+  </nav>
+  <% if notice %><p role="status"><%= notice %></p><% end %>
+  <% if @design.errors.any? %><p role="alert">Проверьте значения полей и шаблоны. Изменения не сохранены.</p><% end %>
+  <% if GallerySetting.connection.adapter_name == "SQLite" %>
+    <p class="warning">Временное хранилище. На Render после перезапуска настройки могут пропасть. Скачайте копию после публикации.</p>
+  <% end %>
+  <div class="workspace">
+    <%= form_with scope: :design, model: @design, url: admin_path, method: :post, id: "editor", class: "panel" do |f| %>
+      <details open>
+        <summary>Шапка и сетка</summary>
+        <label>Заголовок<%= f.text_field :title, required: true, maxlength: 60 %></label>
+        <label>Подзаголовок<%= f.text_field :subtitle, maxlength: 60 %></label>
+        <div class="row">
+          <label>Высота, пикс.<%= f.number_field :banner, min: 120, max: 360, required: true %></label>
+          <label>Столбцы на ПК<%= f.select :columns, [2, 3, 4] %></label>
+        </div>
+        <label><%= f.check_box :flock %> Зяблики</label>
+        <label><%= f.check_box :filters %> Фильтры жанров</label>
+      </details>
+      <details open>
+        <summary>Палитра и шрифт</summary>
+        <div class="row">
+          <label>Фон<%= f.color_field :paper %></label>
+          <label>Шапка<%= f.color_field :sky %></label>
+          <label>Текст<%= f.color_field :ink %></label>
+        </div>
+        <label>Шрифт<%= f.select :font, [["Гротеск","sans"],["С засечками","serif"],["Моноширинный","mono"]] %></label>
+      </details>
+      <details>
+        <summary>Шаблоны подписей</summary>
+        <p>Можно менять порядок полей и добавлять текст. Нажмите на поле ниже, чтобы вставить его в последний выбранный шаблон.</p>
+        <% GallerySetting::TAGS.each do |tag| %>
+          <button type="button" class="tag">{{<%= tag %>}}</button>
+        <% end %>
+        <label>Название<%= f.text_field :heading, required: true, maxlength: 90 %></label>
+        <label>Цена<%= f.text_field :price, maxlength: 90 %></label>
+        <label>Подпись под работой · до 4 строк<%= f.text_area :details, rows: 4 %></label>
+        <label>При увеличении · до 7 строк<%= f.text_area :viewer, rows: 7, required: true %></label>
+        <small>Чтобы убрать цену, удалите {{цена}} из обоих шаблонов.</small>
+      </details>
+      <details>
+        <summary>Резервная копия</summary>
+        <%= link_to "Скачать опубликованные настройки", admin_export_path %>
+        <label>Загрузить копию в редактор<input type="file" id="backup" accept=".json"></label>
+        <p id="result" role="status"></p>
+      </details>
+      <div class="row actions">
+        <button name="preview" value="1" formtarget="sample" id="preview">Посмотреть</button>
+        <button class="primary">Опубликовать</button>
+      </div>
+    <% end %>
+    <div class="sample">
+      <small>ПРЕДПРОСМОТР</small>
+      <iframe name="sample" title="Предпросмотр галереи" src="/"></iframe>
+    </div>
+  </div>
+</main>

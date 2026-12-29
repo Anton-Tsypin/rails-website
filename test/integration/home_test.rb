@@ -7,7 +7,7 @@ class HomeTest < ActionDispatch::IntegrationTest
     assert_select "h1", "Галерея живописи"
     assert_select "a[data-genre] img[alt]", count: 12
     assert_select "a .caption b", text: /₽/, count: 12
-    assert_select "a .caption small", count: 24
+    assert_select "a > .caption small", count: 24
     assert_select "[data-filter]", count: 5
     assert_select "dialog", count: 1
     assert_select "#meadow[aria-hidden=true] img[alt]"

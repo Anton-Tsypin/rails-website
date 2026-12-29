@@ -1,4 +1,10 @@
 Rails.application.routes.draw do
+  get "admin", to: "admin#edit"
+  get "admin/login", to: "admin#login"
+  post "admin/login", to: "admin#create"
+  delete "admin/logout", to: "admin#logout"
+  post "admin", to: "admin#update"
+  get "admin/export", to: "admin#export"
   root "home#index"
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
 

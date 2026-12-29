@@ -1,12 +1,12 @@
 * { box-sizing: border-box }
-body { margin: 0; background: #faf9f4; color: #1a211a; font: 16px system-ui, sans-serif }
+body { margin: 0; background: var(--paper, #faf9f4); color: var(--ink, #1a211a); font: 16px var(--type, system-ui, sans-serif) }
 button { cursor: pointer; font: inherit; color: inherit; background: none; border: none; padding: 0 }
 header {
   position: relative;
   display: grid;
   place-items: center;
-  height: clamp(165px, 22svh, 240px);
-  background: #e5e8df radial-gradient(#39453320 .8px, transparent 1px) center / 20px 20px;
+  min-height: var(--banner);
+  background: var(--sky) radial-gradient(#39453320 .8px, transparent 1px) center / 20px 20px;
   border-bottom: 1px solid #27321e20;
 }
 #meadow { position: absolute; inset: 0; overflow: hidden; pointer-events: none }
@@ -24,8 +24,8 @@ main { width: min(92%, 1580px); margin: auto; padding-bottom: 64px }
 .filters button { font-size: 15px; font-weight: 550; padding: 10px 19px; border: 1px solid #1a211a35; border-radius: 40px }
 .filters button:hover { border-color: currentColor }
 .filters [aria-pressed=true] { background: #1a211a; color: white }
-small { text-wrap: balance; color: #63685e; font-size: 13px }
-section { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 40px 2vw }
+small { text-wrap: balance; color: color-mix(in srgb, currentColor 78%, var(--paper, white)); font-size: 13px }
+section { display: grid; grid-template-columns: repeat(var(--columns), minmax(0,1fr)); gap: 40px 2vw }
 a { color: inherit; text-decoration: none; cursor: zoom-in }
 a img { width: 100%; height: auto; display: block }
 a:hover strong { color: #546526 }
@@ -39,7 +39,6 @@ dialog .close { display: block; margin: 0 0 6px auto }
 .controls { text-align: center; max-width: 680px; margin: auto; padding: 10px 0 }
 .controls small { display: block; color: #c8ccc4; margin-top: 4px }
 @media (max-width: 740px) {
-  header { height: 178px }
   main { width: 91% }
   .toolbar { padding: 22px 0 16px }
   .filters { gap: 6px; width: 100% }
@@ -73,3 +72,50 @@ dialog img { margin-inline: auto }
   .controls { flex: 1 }
   dialog .close { position: absolute; top: 0; right: 0 }
 }
+.identity { max-width: min(80vw, 1000px); overflow-wrap: anywhere }
+.identity p { margin: 8px 0 0 }
+.caption { overflow-wrap: anywhere }
+.caption b:empty { display: none }
+.studio { max-width: 1500px; padding: 32px 0; color: #202b22 }
+.studio h1 { font-size: clamp(26px, 3vw, 40px); letter-spacing: -.045em }
+.studio nav, .studio .row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap }
+.studio nav { margin-bottom: 24px }
+.studio nav h1 { margin-right: auto }
+.studio a { cursor: pointer; text-decoration: underline; text-underline-offset: 4px; font-size: 14px }
+.studio .workspace { display: grid; grid-template-columns: minmax(325px, 380px) 1fr; gap: 24px }
+.studio .panel { padding: 22px; border: 1px solid #d5d9cf; background: white; border-radius: 16px; min-width: 0 }
+.studio .sample { position: sticky; top: 20px; align-self: start; min-width: 0 }
+.studio iframe { background: white; width: 100%; height: 78dvh; margin-top: 12px; border: 1px solid #d5d9cf; border-radius: 12px }
+.studio details { border-bottom: 1px solid #e1e5de; padding: 16px 0 }
+.studio details:first-child { padding-top: 0 }
+.studio summary { cursor: pointer; font-weight: 650 }
+.studio summary + a { display: inline-block; margin-top: 16px }
+.studio label { display: block; font-size: 14px; margin-top: 14px; font-weight: 500; min-width: 0 }
+.studio input:not([type=checkbox]):not([type=hidden]), .studio textarea, .studio select {
+  display: block; width: 100%; border-radius: 7px; border: 1px solid #b8c2b6; margin: 6px 0 0;
+  font: 16px system-ui; padding: 9px; background: #fafbf8; color: inherit; resize: vertical;
+}
+.studio input[type=color] { height: 46px; cursor: pointer }
+.studio input[type=checkbox] { accent-color: #24442e; width: 17px; height: 17px; vertical-align: middle }
+.studio .row > * { flex: 1 }
+.studio button { padding: 11px 12px; background: #e5ebdf; font-size: 14px; font-weight: 600; border-radius: 8px }
+.studio .tag { padding: 6px; margin: 2px 0; font: 13px monospace }
+.studio .primary { color: white; background: #24442e }
+.studio button:hover { filter: brightness(.92) }
+.studio .actions { position: sticky; bottom: 0; background: white; padding: 16px 0 8px }
+.studio p { font-size: 14px; line-height: 1.5 }
+.studio .warning, .studio [role=alert], .studio > [role=status] { padding: 12px; border-radius: 8px; background: #fff0ce }
+.studio [role=alert] { background: #ffe6dd }
+.studio > [role=status] { background: #e0eedc }
+.studio.login { max-width: 410px; margin: 10vh auto 0 }
+.login .panel { padding: 32px }
+.login h1 { margin: 12px 0 24px }
+.login button { width: 100%; margin: 22px 0 }
+@media (max-width: 850px) {
+  .studio .workspace { grid-template-columns: 1fr }
+  .studio .panel { padding: 15px }
+  .studio .sample { position: static }
+}
+.controls [aria-live] { min-width: 0; overflow-wrap: anywhere }
+.studio .actions { gap: 6px }
+.studio .actions button { padding-inline: 6px }
