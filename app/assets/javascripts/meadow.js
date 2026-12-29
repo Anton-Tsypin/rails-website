@@ -5,7 +5,7 @@
   const reduced = matchMedia("(prefers-reduced-motion: reduce)")
   let paused = reduced.matches
   let width, height, reach, obstacles, flock
-  let pointer = null, frame = 0, last = 0
+  let releaseTimer, pointer = null, frame = 0, last = 0
   const clamp = (v, min, max) => Math.max(min, Math.min(max, v))
 
   function confine(b) {
@@ -147,6 +147,7 @@
   }
 
   function reset() {
+    clearTimeout(releaseTimer)
     pointer = null
     cancelAnimationFrame(frame)
     frame = last = 0
@@ -162,6 +163,7 @@
   }
 
   function repel(event) {
+    clearTimeout(releaseTimer)
     if (paused) return
     pointer = { x: event.clientX, y: event.clientY }
     wake()
@@ -172,9 +174,14 @@
   reduced.onchange = () => setPaused(reduced.matches)
   window.addEventListener("pointermove", repel, { passive: true })
   window.addEventListener("pointerdown", repel, { passive: true })
-  window.addEventListener("pointerup", e => { if (e.pointerType !== "mouse") reset() })
+  // Keep a short tap active long enough to be seen even between frames.
+  window.addEventListener("pointerup", e => {
+    if (e.pointerType !== "mouse") releaseTimer = setTimeout(reset, 240)
+  })
   window.addEventListener("pointercancel", reset)
-  document.documentElement.addEventListener("pointerleave", reset)
+  document.documentElement.addEventListener("pointerleave", e => {
+    if (e.pointerType === "mouse") reset()
+  })
   document.addEventListener("visibilitychange", reset)
   window.addEventListener("blur", reset)
   new ResizeObserver(layout).observe(meadow)
