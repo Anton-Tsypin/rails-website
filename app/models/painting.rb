@@ -1,4 +1,14 @@
 class Painting < ApplicationRecord
+  STATUS = { "inquire" => "Уточнить наличие", "available" => "В продаже",
+             "reserved" => "В резерве", "sold" => "Продано", "private" => "Не продаётся" }.freeze
+  validates :availability, inclusion: { in: STATUS.keys }
+  validates :story, length: { maximum: 3000 }
+  validates :year, numericality: { only_integer: true, in: 1000..9999 }, allow_nil: true
+
+  def listed?
+    demo? || %w[inquire available].include?(availability)
+  end
+
   has_one :painting_image
   scope :recent, -> { order(id: :desc) }
   scope :visible, -> { recent.where(published: true) }

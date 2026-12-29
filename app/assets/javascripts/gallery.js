@@ -5,19 +5,36 @@
   const image = viewer.querySelector("img")
   let selection = works, current = 0
 
+  const saved = document.querySelector("#saved")
+  let genre = ""
+  function filterWorks() {
+    const favorites = saved.getAttribute("aria-pressed") === "true"
+    selection = works.filter(work => {
+      const piece = work.closest(".piece")
+      piece.hidden = favorites ? !piece.querySelector('[aria-pressed="true"]') : !!genre && work.dataset.genre !== genre
+      return !piece.hidden
+    })
+    document.querySelector("#empty").hidden = !favorites || selection.length > 0
+    for (const filter of filters) filter.setAttribute("aria-pressed", !favorites && filter.dataset.filter === genre)
+  }
+  saved.onclick = () => {
+    saved.setAttribute("aria-pressed", saved.getAttribute("aria-pressed") !== "true")
+    filterWorks()
+  }
+  document.addEventListener("collectionchange", filterWorks)
   for (const filter of filters) {
     filter.onclick = () => {
-      for (const other of filters) other.setAttribute("aria-pressed", other === filter)
-      const genre = filter.dataset.filter
-      for (const work of works) work.hidden = !!genre && work.dataset.genre !== genre
-      selection = works.filter(work => !work.hidden)
+      genre = filter.dataset.filter
+      saved.setAttribute("aria-pressed", false)
+      filterWorks()
     }
   }
 
   function show(index) {
     current = (index + selection.length) % selection.length
     const work = selection[current]
-    image.src = work.href
+    image.src = work.dataset.image
+    viewer.querySelector("#more").href = work.href
     image.alt = work.querySelector("img").alt
     viewer.querySelector("#caption").replaceChildren(work.querySelector("template").content.cloneNode(true))
     viewer.querySelector(".counter").textContent = (work.dataset.demo === 'true' ? 'Демо ИИ · цена условная · ' : '') + (current + 1) + ' из ' + selection.length
@@ -25,7 +42,7 @@
 
   for (const work of works) {
     work.onclick = event => {
-      if (event.ctrlKey || event.metaKey || event.shiftKey) return
+      if (!event.target.matches("img") || event.ctrlKey || event.metaKey || event.shiftKey) return
       event.preventDefault()
       show(selection.indexOf(work))
       viewer.showModal()

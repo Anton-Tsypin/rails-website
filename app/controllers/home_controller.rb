@@ -4,6 +4,12 @@ class HomeController < ApplicationController
     @design = GallerySetting.current
   end
 
+  def show
+    @work = Painting.visible.find(params[:id])
+    @design = GallerySetting.current
+    @related = Painting.visible.where.not(id: @work.id).where(genre: @work.genre).limit(3)
+  end
+
   def image
     work = Painting.visible.find(params[:id])
     return head :not_found if work.demo?

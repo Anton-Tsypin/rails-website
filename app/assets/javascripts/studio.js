@@ -20,6 +20,9 @@
       const file = event.target.files[0]
       if (!file || file.size > 20000) throw Error()
       const data = JSON.parse(await file.text())
+      for (const key of ["artist_name", "bio", "contact_email", "telegram"]) {
+        if (!(key in data)) data[key] = form.querySelector("#design_" + key).value
+      }
       const fields = [...form.querySelectorAll("[id^=design_]")]
       for (const field of fields) {
         const val = data[field.id.slice(7)]

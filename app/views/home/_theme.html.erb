@@ -1,0 +1,11 @@
+  <style>
+    body {
+      --ink: <%= @design.ink %>;
+      --paper: <%= @design.paper %>;
+      --sky: <%= @design.sky %>;
+      --banner: <%= @design.banner %>px;
+      --columns: <%= @design.columns %>;
+      --type: <%= { "sans" => "system-ui", "serif" => "Georgia, serif", "mono" => "monospace" }.fetch(@design.font) %>;
+    }
+  </style>
+  <%= javascript_include_tag "collection", defer: true %>

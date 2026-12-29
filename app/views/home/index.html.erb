@@ -2,16 +2,7 @@
 <% content_for :head do %>
   <%= javascript_include_tag "gallery", defer: true %>
   <%= javascript_include_tag "meadow", defer: true if @design.flock %>
-  <style>
-    body {
-      --ink: <%= @design.ink %>;
-      --paper: <%= @design.paper %>;
-      --sky: <%= @design.sky %>;
-      --banner: <%= @design.banner %>px;
-      --columns: <%= @design.columns %>;
-      --type: <%= { "sans" => "system-ui", "serif" => "Georgia, serif", "mono" => "monospace" }.fetch(@design.font) %>;
-    }
-  </style>
+  <%= render "home/theme" %>
 <% end %>
 <header>
   <% if @design.flock %>
@@ -41,13 +32,19 @@
       <% end %>
     </div>
     <% end %>
-    <% if @works.any?(&:demo?) %><small>Демо — изображения созданы ИИ, параметры и цены условные</small><% end %>
+    <div class="tools">
+      <% if @design.profile? %><a href="#artist">О художнице ↓</a><% end %>
+      <button id="saved" hidden aria-pressed="false"><%= render "home/heart" %> Избранное <span></span></button>
+    </div>
   </div>
+  <% if @works.any?(&:demo?) %><small class="demo-note">Демо · Изображения созданы ИИ, параметры и цены условные</small><% end %>
   <% if @works.empty? %><p>Скоро здесь появятся работы.</p><% end %>
+  <p id="empty" hidden role="status">В этой подборке пока нет работ. Нажмите на сердце рядом с картиной, чтобы сохранить её в этом браузере.</p>
   <section aria-label="Картины">
     <% mixed = @works.any?(&:demo?) && @works.any? { |item| !item.demo? } %>
     <% @works.each_with_index do |work, i| %>
-      <a href="<%= work.demo? ? image_path(work.demo_file) : art_path(work, "preview", v: work.lock_version) %>" data-demo="<%= work.demo? %>" data-genre="<%= work.genre %>" aria-haspopup="dialog">
+      <article class="piece">
+      <a href="<%= artwork_path(work) %>" data-image="<%= preview_path(work) %>" data-demo="<%= work.demo? %>" data-genre="<%= work.genre %>">
         <%= image_tag work.demo_file || art_path(work, "thumbnail", v: work.lock_version), class: "gallery-piece", alt: work.description, width: 506, height: 506, loading: i < 3 ? "eager" : "lazy" %>
         <span class="caption">
           <strong><%= @design.fill(:heading, work) %><%= " · Демо" if work.demo? && mixed %></strong>
@@ -56,6 +53,7 @@
             <small><%= line.strip %></small>
           <% end %>
         </span>
+        <span class="piece-link">О картине ↗</span>
         <template>
           <span class="caption">
             <% @design.fill(:viewer, work).lines.each_with_index do |line, n| %>
@@ -64,15 +62,27 @@
           </span>
         </template>
       </a>
+      <button hidden class="save" data-save="<%= work.id %>" aria-label="Избранное · <%= work.name %>"><%= render "home/heart" %></button>
+      </article>
     <% end %>
   </section>
+  <% if @design.profile? %>
+    <aside id="artist">
+      <div>
+        <small>О художнице</small>
+        <h2><%= @design.artist_name %></h2>
+        <p><%= @design.bio %></p>
+      </div>
+      <%= render "home/contacts", work: nil %>
+    </aside>
+  <% end %>
 </main>
 <dialog aria-labelledby="caption">
   <button class="close" aria-label="Закрыть" autofocus>×</button>
   <img alt="">
   <div class="controls">
     <button aria-label="Предыдущая работа">←</button>
-    <div aria-live="polite"><div id="caption"></div><small class="counter"></small></div>
+    <div aria-live="polite"><div id="caption"></div><small class="counter"></small><a id="more">О картине ↗</a></div>
     <button aria-label="Следующая работа">→</button>
   </div>
 </dialog>

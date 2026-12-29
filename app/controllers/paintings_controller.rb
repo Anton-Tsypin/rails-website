@@ -25,7 +25,7 @@ class PaintingsController < StudioController
   end
 
   def update
-    values = params.expect(painting: %i[name genre size paint style description price published image lock_version])
+    values = params.expect(painting: %i[name genre size paint style description price year story availability published image lock_version])
     image = values.delete(:image)
     @painting.assign_attributes(values)
     @painting.valid?

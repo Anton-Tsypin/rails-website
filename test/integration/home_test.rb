@@ -9,9 +9,22 @@ class HomeTest < ActionDispatch::IntegrationTest
     assert_select "a .caption b", text: /₽/, count: 12
     assert_select "a > .caption small", count: 24
     assert_select "[data-filter]", count: 5
+    assert_select "[data-save]", count: 12
+    assert_select "#artist", count: 0
     assert_select "dialog", count: 1
     assert_select "#meadow[aria-hidden=true] img[alt]"
     assert_select "script[defer][src*='meadow']"
     assert_select "button#motion[aria-label]"
+  end
+
+  test "demo pages cannot be mistaken for offers" do
+    GallerySetting.current.update!(contact_email: "art@example.org")
+    work = Painting.visible.first
+    get artwork_path(work)
+    assert_response :success
+    assert_select "h1", work.name
+    assert_select "meta[property='og:image']"
+    assert_includes response.body, "Демо"
+    assert_select ".contact", count: 0
   end
 end

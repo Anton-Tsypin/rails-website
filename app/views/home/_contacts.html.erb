@@ -1,0 +1,13 @@
+<% if @design.contact_email.present? || @design.telegram.present? %>
+  <div class="contact">
+    <strong><%= work&.listed? ? "Связаться по поводу картины" : "Обсудить заказ" %></strong>
+    <div class="tools">
+      <% if @design.contact_email.present? %>
+        <%= mail_to @design.contact_email, "Написать на почту ↗", subject: @design.title, body: inquiry(work) %>
+      <% end %>
+      <% if @design.telegram.present? %>
+        <%= link_to "Telegram ↗", "https://t.me/#{@design.telegram}?text=#{ERB::Util.url_encode(inquiry(work))}", rel: "noreferrer" %>
+      <% end %>
+    </div>
+  </div>
+<% end %>

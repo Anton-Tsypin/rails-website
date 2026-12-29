@@ -142,3 +142,48 @@ dialog img { object-fit: contain; max-height: calc(100dvh - 220px) }
   .catalog nav h1 { width: 100% }
   .catalog article .row a { font-size: 13px }
 }
+
+[hidden] { display: none !important }
+.tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 14px; font-weight: 550 }
+.tools button, .tools a, .save {
+  display: inline-flex; gap: 8px; align-items: center; justify-content: center;
+  border: 1px solid #747b7160; padding: 10px 16px; border-radius: 32px; min-height: 42px;
+}
+.tools button:hover, .tools a:hover { border-color: currentColor }
+.tools [aria-pressed=true], .contact a:first-child { background: var(--ink); color: var(--paper) }
+[aria-pressed=true] svg { fill: currentColor }
+.piece { position: relative; min-width: 0 }
+.piece a, .work a, #more, .tools a { cursor: pointer }
+.piece img, .work .full { cursor: zoom-in }
+.save {
+  position: absolute; top: 12px; right: 12px; width: 42px; padding: 0;
+  background: #fffef6ed; color: #22291e; border: 0; box-shadow: 0 2px 6px #0001
+}
+.save:hover { background: white }
+.save[aria-pressed=true] { color: #923320 }
+.demo-note { display: block; margin: -8px 0 18px }
+#more { display: inline-block; font-size: 14px; padding: 8px; text-decoration: underline; text-underline-offset: 4px }
+#artist, .work > article { display: grid; align-items: center; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 6vw; overflow-wrap: anywhere }
+#artist, .work > article, .work dl div { border-top: 1px solid #747b7144; padding-top: 3vw }
+#artist { margin-top: 64px }
+#artist p, .work p { white-space: pre-line; line-height: 1.65; max-width: 64ch }
+.contact { margin-top: 24px }
+.contact strong { display: block; margin-bottom: 14px }
+.work { max-width: 1300px }
+.work > article { padding-bottom: 6vw }
+.work .full img { max-height: 78dvh; object-fit: contain; background: #8881 }
+.work h1 { margin: 12px 0 16px; line-height: 1.1 }
+.work dl { margin: 28px 0 }
+.work dl div { display: flex; justify-content: space-between; padding: 12px 0; font-size: 15px }
+.work dd { text-align: right; font-weight: 550; margin-left: 12px }
+.work h2 { margin-bottom: 12px }
+.related { display: grid; gap: 2vw; grid-template-columns: repeat(3,minmax(0,1fr)); overflow-wrap: anywhere }
+.related img { margin-bottom: 10px }
+@media (max-width: 780px) {
+  #artist, .work > article { grid-template-columns: 1fr; gap: 20px; padding-top: 24px }
+  .work h1 { font-size: 36px }
+  .tools button, .tools a { padding: 8px 12px; font-size: 13px }
+  .related { font-size: 14px }
+}
+.piece-link { display: inline-block; font-size: 14px; font-weight: 600; margin-top: 12px }
+.piece-link:hover { text-decoration: underline; text-underline-offset: 4px }

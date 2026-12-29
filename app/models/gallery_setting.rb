@@ -1,7 +1,18 @@
 class GallerySetting < ApplicationRecord
-  FIELDS = %i[title subtitle paper ink sky font columns banner flock filters heading price details viewer].freeze
+  FIELDS = %i[title subtitle artist_name bio telegram contact_email paper ink sky font columns banner flock filters heading price details viewer].freeze
   TAGS = %w[название цена краски размер стиль жанр].freeze
   TOKEN = /\{\{([^{}]+)\}\}/
+
+  normalizes :artist_name, :bio, :contact_email, with: ->(value) { value.strip }
+  normalizes :telegram, with: ->(value) { value.strip.delete_prefix("@") }
+  validates :artist_name, length: { maximum: 80 }
+  validates :bio, length: { maximum: 2000 }
+  validates :contact_email, length: { maximum: 254 }, format: { with: /\A[a-z0-9._+-]+@[a-z0-9.-]+\.[a-z]{2,}\z/i }, allow_blank: true
+  validates :telegram, format: { with: /\A[a-z][a-z0-9_]{4,31}\z/i }, allow_blank: true
+
+  def profile?
+    [artist_name, bio, contact_email, telegram].any?(&:present?)
+  end
 
   validates :title, :heading, :viewer, presence: true
   validates :title, :subtitle, length: { maximum: 60 }
@@ -24,10 +35,16 @@ class GallerySetting < ApplicationRecord
     find_or_initialize_by(id: 1)
   end
 
+  def price_label(work)
+    return Painting::STATUS.fetch(work.availability) unless work.listed?
+    return "Цена по запросу" if work.price.nil?
+    ActiveSupport::NumberHelper.number_to_delimited(work.price, delimiter: " ") + " ₽"
+  end
+
   def fill(key, work)
     values = { "название" => work.name, "жанр" => work.genre, "стиль" => work.style,
       "размер" => "#{work.size} см", "краски" => work.paint.downcase,
-      "цена" => work.price.nil? ? "Цена по запросу" : ActiveSupport::NumberHelper.number_to_delimited(work.price, delimiter: " ") + " ₽" }
+      "цена" => price_label(work) }
     self[key].to_s.gsub(TOKEN) { values.fetch($1) }
   end
 end

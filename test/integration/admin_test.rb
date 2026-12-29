@@ -88,11 +88,13 @@ class AdminTest < ActionDispatch::IntegrationTest
     assert_not work.published?
     get art_path(work, "preview")
     assert_response :not_found
+    get artwork_path(work)
+    assert_response :not_found
     get original_painting_path(work)
     assert_equal file.binread, response.body.b
     get edit_painting_path(work)
     assert_response :success
-    patch painting_path(work), params: { painting: { name: "Проба 2", published: "1" } }
+    patch painting_path(work), params: { painting: { name: "Проба 2", published: "1", year: 2025, story: "Про море", availability: "available" } }
     assert_redirected_to paintings_path
     get root_path
     assert_select "strong", "Проба 2"
@@ -100,6 +102,24 @@ class AdminTest < ActionDispatch::IntegrationTest
     get art_path(work, "preview")
     assert_equal "image/webp", response.media_type
     assert_not_equal file.binread, response.body.b
+    post admin_path, params: { design: { telegram: "../bad", contact_email: "bad" } }
+    assert_response :unprocessable_content
+    post admin_path, params: { design: { artist_name: "Тест", bio: "Автор", telegram: "@artist", contact_email: "paint@example.org" } }
+    assert_redirected_to admin_path
+    get root_path
+    assert_select "#artist h2", "Тест"
+    get artwork_path(work)
+    assert_response :success
+    assert_select "article p", "Про море"
+    assert_includes response.body, "2025"
+    assert_select ".contact a[href^='mailto:paint@example.org']"
+    assert_select ".contact a[href^='https://t.me/artist?text=']"
+    assert_includes response.body, ERB::Util.url_encode(artwork_url(work))
+    patch painting_path(work), params: { painting: { availability: "sold", price: 789 } }
+    get artwork_path(work)
+    assert_select "h2", "Продано"
+    assert_select ".contact strong", "Обсудить заказ"
+    assert_no_match(/789 ₽/, response.body)
     original = work.storage_key
     patch painting_path(work), params: { painting: { image: file_fixture_upload(Rails.root.join("Gemfile"), "image/png") } }
     assert_response 422

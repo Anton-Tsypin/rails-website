@@ -29,6 +29,11 @@
         <label>Краски<%= f.text_field :paint, placeholder: "Масло", required: true, maxlength: 100 %></label>
         <label>Размер холста, см<%= f.text_field :size, placeholder: "60 × 80", required: true, maxlength: 30 %></label>
       </div>
+      <div class="row">
+        <label>Год создания<%= f.number_field :year, min: 1000, max: 9999 %></label>
+        <label>Статус работы<%= f.select :availability, Painting::STATUS.invert %></label>
+      </div>
+      <label>История картины<%= f.text_area :story, maxlength: 3000, rows: 5 %></label>
       <label>Цена, ₽<%= f.number_field :price, min: 0, max: 999999999, placeholder: "Цена по запросу" %></label>
       <label>Описание изображения для экранных дикторов<%= f.text_area :description, maxlength: 500, rows: 3 %></label>
       <label><%= f.check_box :published %> Показывать в галерее</label>

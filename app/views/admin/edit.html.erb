@@ -16,6 +16,15 @@
   <% end %>
   <div class="workspace">
     <%= form_with scope: :design, model: @design, url: admin_path, method: :post, id: "editor", class: "panel" do |f| %>
+      <details <%= "open" if @design.errors.any? %>>
+        <summary>Художница и контакты</summary>
+        <p>Эти сведения будут видны всем. Пустые поля останутся скрытыми.</p>
+        <label>Имя или псевдоним<%= f.text_field :artist_name, maxlength: 80 %></label>
+        <label>О художнице и заказах<%= f.text_area :bio, maxlength: 2000, rows: 6 %></label>
+        <label>Почта для обращений<%= f.email_field :contact_email, maxlength: 254 %></label>
+        <label>Telegram<%= f.text_field :telegram, placeholder: "@username", pattern: "@?[a-zA-Z][a-zA-Z0-9_]{4,31}" %></label>
+        <small>Укажите имя пользователя без ссылки. Для связи достаточно одного канала.</small>
+      </details>
       <details open>
         <summary>Шапка и сетка</summary>
         <label>Заголовок<%= f.text_field :title, required: true, maxlength: 60 %></label>

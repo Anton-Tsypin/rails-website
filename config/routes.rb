@@ -13,6 +13,7 @@ Rails.application.routes.draw do
     end
   end
   get "art/:id/:variant", to: "home#image", as: :art, constraints: { variant: /preview|thumbnail/ }
+  get "works/:id", to: "home#show", as: :artwork
   root "home#index"
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
 

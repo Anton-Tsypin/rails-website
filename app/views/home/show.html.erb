@@ -1,0 +1,53 @@
+<% content_for :title, [@work.name, @design.artist_name.presence, @design.title].compact.join(" · ") %>
+<% content_for :head do %>
+  <%= render "home/theme" %>
+  <meta property="og:title" content="<%= content_for(:title) %>">
+  <meta property="og:image" content="<%= @work.demo? ? image_url(@work.demo_file) : art_url(@work, 'preview', v: @work.lock_version) %>">
+  <meta property="og:description" content="<%= @work.demo? ? 'Демонстрационная работа · ИИ' : (@work.story.presence || @work.description).truncate(180) %>">
+  <link rel="canonical" href="<%= artwork_url(@work) %>">
+<% end %>
+<main class="work">
+  <nav class="toolbar">
+    <%= link_to "← Все работы", root_path %>
+    <div class="tools">
+      <button hidden data-save="<%= @work.id %>"><%= render "heart" %> Избранное</button>
+      <button hidden id="copy" aria-live="polite">Скопировать ссылку</button>
+    </div>
+  </nav>
+  <article>
+    <%= link_to image_tag(preview_path(@work), alt: @work.description), preview_path(@work), class: "full" %>
+    <div>
+      <small><%= [@work.genre, @work.year].compact.join("  ·  ") %></small>
+      <h1><%= @work.name %></h1>
+      <% if !@work.demo? && @design.artist_name.present? %>
+        <%= link_to @design.artist_name, root_path(anchor: "artist") %>
+      <% end %>
+      <p><%= @work.story %></p>
+      <dl>
+        <% { "Размер" => "#{@work.size} см", "Материалы" => "Холст, #{@work.paint.downcase}", "Стиль" => @work.style }.each do |label, value| %>
+          <div><dt><%= label %></dt><dd><%= value %></dd></div>
+        <% end %>
+      </dl>
+      <h2><%= @design.fill(:price, @work) %></h2>
+      <% if @work.demo? %>
+        <small>Демо · Изображение создано ИИ. Параметры и цена условные.</small>
+      <% else %>
+        <% if @work.availability == "available" || !@design.price.to_s.include?("{{цена}}") %>
+          <small><%= Painting::STATUS.fetch(@work.availability) %></small>
+        <% end %>
+        <%= render "contacts", work: @work %>
+      <% end %>
+    </div>
+  </article>
+  <% if @related.any? %>
+    <h2>Ещё в этом жанре</h2>
+    <div class="related">
+      <% @related.each do |item| %>
+        <%= link_to artwork_path(item) do %>
+          <%= image_tag item.demo_file || art_path(item, "thumbnail", v: item.lock_version), class: "gallery-piece", loading: "lazy", alt: item.description %>
+          <strong><%= item.name %><%= " · Демо" if item.demo? %></strong>
+        <% end %>
+      <% end %>
+    </div>
+  <% end %>
+</main>
