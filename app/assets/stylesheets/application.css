@@ -3,48 +3,52 @@ body {
   min-height: 100dvh;
   display: grid;
   place-items: center;
-  color: #233b21;
-  background: radial-gradient(ellipse, #fffaeb, #f8edce);
+  color: #191e1a;
+  background: #e5e8e1 radial-gradient(#39453320 .8px, transparent 1px) center / 20px 20px;
   font-family: system-ui, sans-serif;
-}
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  background: url("data:image/svg+xml,%3Csvg viewBox='0 0 170 170' width='170' height='170' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='t'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.6' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath filter='url(%23t)' opacity='.21' d='M0 0h170v170H0z'/%3E%3C/svg%3E");
 }
 #meadow { position: fixed; inset: 0; overflow: hidden; pointer-events: none }
 #meadow img { position: absolute; top: 0; left: 0; will-change: transform }
 main { position: relative; text-align: center; max-width: 90vw }
 small {
-  font-size: clamp(10px, 1vw, 13px);
-  font-weight: 650;
-  letter-spacing: .24em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  font: bold clamp(11px, 1vw, 14px)/1.2 ui-monospace, monospace;
+  letter-spacing: .16em;
   text-transform: uppercase;
 }
-small::before, small::after { content: "✽"; color: #d65576; margin: 0 14px; font-size: 1.45em; vertical-align: -.08em }
-h1 { font: 500 min(6.5vw, 11vh, 108px)/1.06 Georgia, "Times New Roman", serif; letter-spacing: -.055em; margin: .23em 0 .42em }
-em { position: relative; white-space: nowrap; padding-right: .05em }
-em svg { position: absolute; left: 2%; bottom: -.14em; width: 98%; height: .18em; fill: #ed7895 }
-p { color: #515541; margin: 0; font-size: clamp(15px, 1.35vw, 21px) }
+small::before, small::after {
+  content: "";
+  width: 34px;
+  height: 10px;
+  background: repeating-linear-gradient(-60deg, #65752d 0 3px, transparent 3px 6px);
+}
+h1 {
+  font: 800 min(6.4vw, 11vh, 112px)/1.05 system-ui, sans-serif;
+  letter-spacing: -.065em;
+  margin: .2em 0 .28em;
+}
+h1 span { white-space: nowrap }
+p { color: #444c45; margin: 0; font-size: clamp(15px, 1.35vw, 21px) }
 #motion {
   position: fixed;
   bottom: max(18px, env(safe-area-inset-bottom));
   right: 18px;
   width: 46px;
   height: 46px;
-  border: 1px solid #30452961;
-  border-radius: 50%;
-  background: #fff9e9;
+  border: none;
+  border-radius: 8px;
+  background: #191e1a;
   cursor: pointer;
-  color: inherit;
+  color: white;
 }
-#motion:hover { background: #fff }
+#motion:hover { background: #475820 }
 #motion svg { vertical-align: middle }
 #motion.paused path:first-child, #motion:not(.paused) path:last-child { display: none }
 @media (max-width: 680px) and (orientation: portrait) {
-  h1 { font-size: min(13vw, 8vh); line-height: .98; margin: .34em 0 .6em }
-  em { display: block }
+  h1 { font-size: min(11vw, 8vh); line-height: 1; margin: .36em 0 .45em }
+  h1 span { display: block }
   p { max-width: 245px; margin: auto; text-wrap: balance }
 }
