@@ -1,0 +1,9 @@
+<nav>
+  <h1><%= title %></h1>
+  <%= link_to "Все картины", paintings_path unless action_name == "index" %>
+  <%= link_to "Оформление", admin_path %>
+  <%= link_to "Открыть сайт ↗", root_path, target: "_blank" %>
+  <%= button_to "Выйти", admin_logout_path, method: :delete %>
+</nav>
+<% if notice %><p role="status"><%= notice %></p><% end %>
+<% if alert %><p role="alert"><%= alert %></p><% end %>

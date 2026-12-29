@@ -27,7 +27,7 @@ class GallerySetting < ApplicationRecord
   def fill(key, work)
     values = { "название" => work.name, "жанр" => work.genre, "стиль" => work.style,
       "размер" => "#{work.size} см", "краски" => work.paint.downcase,
-      "цена" => ActiveSupport::NumberHelper.number_to_delimited(work.price, delimiter: " ") + " ₽" }
+      "цена" => work.price.nil? ? "Цена по запросу" : ActiveSupport::NumberHelper.number_to_delimited(work.price, delimiter: " ") + " ₽" }
     self[key].to_s.gsub(TOKEN) { values.fetch($1) }
   end
 end

@@ -9,6 +9,8 @@ module ActiveSupport
 
     # Setup all fixtures in test/fixtures/*.yml for all tests in alphabetical order.
     fixtures :all
+    require_relative "../db/demo_paintings"
+    setup { Painting.insert_all!(DemoPaintings.rows) if Painting.none? }
 
     # Add more helper methods to be used by all tests here...
   end

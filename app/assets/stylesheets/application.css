@@ -119,3 +119,26 @@ dialog img { margin-inline: auto }
 .controls [aria-live] { min-width: 0; overflow-wrap: anywhere }
 .studio .actions { gap: 6px }
 .studio .actions button { padding-inline: 6px }
+.catalog { max-width: 1160px }
+.catalog article { display: grid; grid-template-columns: 90px 1fr auto; align-items: center; gap: 18px; border-top: 1px solid #d5d9cf; padding: 18px 0 }
+.catalog h2 { font-size: 19px; margin: 4px 0; overflow-wrap: anywhere }
+.catalog h2 a { font-size: inherit; text-decoration: none }
+.catalog article img { width: 90px; height: 90px; object-fit: contain; background: #e9ebe5 }
+.catalog article .row > * { flex: none }
+.catalog .add { padding: 12px 16px; border-radius: 8px; text-decoration: none }
+.catalog .danger { color: #a22d1e }
+.catalog button.danger { background: #ffe4dc }
+.painting-editor { display: grid; grid-template-columns: 2fr 3fr; gap: 24px; align-items: start }
+.catalog .panel img { width: 100%; max-height: 45vh; object-fit: contain; margin-bottom: 12px }
+.catalog .removal { max-width: 520px; margin: auto }
+.catalog .actions { position: static }
+.gallery-piece { object-fit: contain; aspect-ratio: 1; background: #8881 }
+dialog img { object-fit: contain; max-height: calc(100dvh - 220px) }
+@media (max-width: 760px) {
+  .catalog article { grid-template-columns: 80px 1fr; gap: 14px }
+  .catalog article img { width: 80px; height: 80px }
+  .catalog article .row { grid-column: 1 / -1 }
+  .painting-editor { grid-template-columns: 1fr }
+  .catalog nav h1 { width: 100% }
+  .catalog article .row a { font-size: 13px }
+}

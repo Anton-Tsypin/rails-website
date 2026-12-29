@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_07_01_000000) do
+ActiveRecord::Schema[8.1].define(version: 2026_07_02_000000) do
   create_table "admin_sessions", force: :cascade do |t|
     t.datetime "expires_at", null: false
   end
@@ -33,4 +33,30 @@ ActiveRecord::Schema[8.1].define(version: 2026_07_01_000000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
   end
+
+  create_table "painting_images", force: :cascade do |t|
+    t.integer "painting_id", null: false
+    t.binary "preview", null: false
+    t.binary "thumbnail", null: false
+    t.index ["painting_id"], name: "index_painting_images_on_painting_id", unique: true
+  end
+
+  create_table "paintings", force: :cascade do |t|
+    t.string "name", null: false
+    t.string "genre", null: false
+    t.string "size", null: false
+    t.string "paint", null: false
+    t.string "style", null: false
+    t.text "description", null: false
+    t.integer "price"
+    t.integer "demo_id"
+    t.boolean "published", default: false, null: false
+    t.string "filename"
+    t.string "storage_key"
+    t.integer "lock_version", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+  end
+
+  add_foreign_key "painting_images", "paintings", on_delete: :cascade
 end

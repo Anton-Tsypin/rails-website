@@ -1,0 +1,14 @@
+<% content_for :title, "Удаление картины" %>
+<main class="studio catalog">
+  <%= render "nav", title: "Удалить картину?" %>
+  <div class="panel removal">
+    <%= image_tag(@painting.demo_file || thumbnail_painting_path(@painting), alt: "") %>
+    <h2><%= @painting.name %></h2>
+    <p>Картина исчезнет из каталога и галереи. <%= "Загруженный оригинал будет удалён." unless @painting.demo? %> Отменить удаление нельзя.</p>
+    <%= link_to "Скачать оригинал", original_painting_path(@painting) %>
+    <div class="row actions">
+      <%= button_to "Удалить навсегда", painting_path(@painting), method: :delete, params: { lock_version: @painting.lock_version }, class: "danger" %>
+      <%= link_to "Отмена", paintings_path %>
+    </div>
+  </div>
+</main>

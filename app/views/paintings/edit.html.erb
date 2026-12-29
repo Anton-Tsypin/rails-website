@@ -1,0 +1,41 @@
+<% title = @painting.new_record? ? "Новая картина" : "Редактирование картины" %>
+<% content_for :title, title %>
+<main class="studio catalog">
+  <%= render "nav", title: title %>
+  <% if @painting.errors.any? %>
+    <p role="alert"><%= @painting.errors[:image].first || "Проверьте поля и размер холста, например 60 × 80. Цена указывается в целых рублях." %></p>
+  <% end %>
+  <%= form_with model: @painting, class: "painting-editor" do |f| %>
+    <div class="panel">
+      <% if @painting.persisted? %>
+        <%= f.hidden_field :lock_version %>
+        <%= image_tag(@painting.demo_file || thumbnail_painting_path(@painting), alt: @painting.name) %>
+        <%= link_to "Скачать оригинал", original_painting_path(@painting) %>
+        <p>Если выбрать новый файл, после сохранения он заменит старый. При необходимости скачайте прежний оригинал заранее.</p>
+      <% end %>
+      <label><%= @painting.persisted? ? "Заменить изображение" : "Изображение" %>
+        <%= f.file_field :image, required: @painting.new_record?, accept: "image/jpeg,image/png,image/webp" %>
+      </label>
+      <small>JPEG, PNG или WebP · до 15 МБ и 40 Мп</small>
+    </div>
+    <div class="panel">
+      <label>Название<%= f.text_field :name, required: true, maxlength: 100 %></label>
+      <div class="row">
+        <label>Жанр<%= f.text_field :genre, list: "genres", required: true, maxlength: 100 %></label>
+        <datalist id="genres"><%= options_for_select(Painting.distinct.pluck(:genre)) %></datalist>
+        <label>Стиль<%= f.text_field :style, required: true, maxlength: 100 %></label>
+      </div>
+      <div class="row">
+        <label>Краски<%= f.text_field :paint, placeholder: "Масло", required: true, maxlength: 100 %></label>
+        <label>Размер холста, см<%= f.text_field :size, placeholder: "60 × 80", required: true, maxlength: 30 %></label>
+      </div>
+      <label>Цена, ₽<%= f.number_field :price, min: 0, max: 999999999, placeholder: "Цена по запросу" %></label>
+      <label>Описание изображения для экранных дикторов<%= f.text_area :description, maxlength: 500, rows: 3 %></label>
+      <label><%= f.check_box :published %> Показывать в галерее</label>
+      <div class="row actions">
+        <button class="primary">Сохранить</button>
+        <%= link_to "Отмена", paintings_path %>
+      </div>
+    </div>
+  <% end %>
+</main>

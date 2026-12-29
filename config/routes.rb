@@ -5,6 +5,14 @@ Rails.application.routes.draw do
   delete "admin/logout", to: "admin#logout"
   post "admin", to: "admin#update"
   get "admin/export", to: "admin#export"
+  scope :admin do
+    resources :paintings, except: :show do
+      get :original, on: :member
+      get :confirm, on: :member
+      get :thumbnail, on: :member
+    end
+  end
+  get "art/:id/:variant", to: "home#image", as: :art, constraints: { variant: /preview|thumbnail/ }
   root "home#index"
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
 

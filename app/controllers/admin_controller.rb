@@ -1,6 +1,5 @@
-class AdminController < ApplicationController
-  before_action :no_store
-  before_action :require_admin, except: %i[login create]
+class AdminController < StudioController
+  skip_before_action :require_admin, only: %i[login create]
   rate_limit to: 8, within: 5.minutes, only: :create,
     store: ActiveSupport::Cache::MemoryStore.new,
     with: -> { render plain: "Слишком много попыток. Повторите через 5 минут.", status: 429 }
@@ -43,18 +42,11 @@ class AdminController < ApplicationController
       return render :edit, status: 422
     end
     if params[:preview]
-      @works = HomeController::WORKS
+      @works = Painting.visible
       render "home/index"
     else
       @design.save!
       redirect_to admin_path, notice: "Изменения опубликованы.", status: :see_other
     end
-  end
-
-  private
-
-  def require_admin
-    @admin = AdminSession.find_by(id: session[:admin_id], expires_at: Time.current..)
-    redirect_to admin_login_path unless @admin
   end
 end

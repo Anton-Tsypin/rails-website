@@ -41,14 +41,16 @@
       <% end %>
     </div>
     <% end %>
-    <small>Изображения созданы ИИ · параметры и цены условные</small>
+    <% if @works.any?(&:demo?) %><small>Демо — изображения созданы ИИ, параметры и цены условные</small><% end %>
   </div>
+  <% if @works.empty? %><p>Скоро здесь появятся работы.</p><% end %>
   <section aria-label="Картины">
+    <% mixed = @works.any?(&:demo?) && @works.any? { |item| !item.demo? } %>
     <% @works.each_with_index do |work, i| %>
-      <a href="<%= image_path "demo-#{work.id}.webp" %>" data-genre="<%= work.genre %>" aria-haspopup="dialog">
-        <%= image_tag "demo-#{work.id}.webp", alt: work.description, width: 506, height: 506, loading: i < 3 ? "eager" : "lazy" %>
+      <a href="<%= work.demo? ? image_path(work.demo_file) : art_path(work, "preview", v: work.lock_version) %>" data-demo="<%= work.demo? %>" data-genre="<%= work.genre %>" aria-haspopup="dialog">
+        <%= image_tag work.demo_file || art_path(work, "thumbnail", v: work.lock_version), class: "gallery-piece", alt: work.description, width: 506, height: 506, loading: i < 3 ? "eager" : "lazy" %>
         <span class="caption">
-          <strong><%= @design.fill(:heading, work) %></strong>
+          <strong><%= @design.fill(:heading, work) %><%= " · Демо" if work.demo? && mixed %></strong>
           <b><%= @design.fill(:price, work) %></b>
           <% @design.fill(:details, work).lines.each do |line| %>
             <small><%= line.strip %></small>

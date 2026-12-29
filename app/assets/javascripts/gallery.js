@@ -20,7 +20,7 @@
     image.src = work.href
     image.alt = work.querySelector("img").alt
     viewer.querySelector("#caption").replaceChildren(work.querySelector("template").content.cloneNode(true))
-    viewer.querySelector(".counter").textContent = 'Демо ИИ · цена условная · ' + (current + 1) + ' из ' + selection.length
+    viewer.querySelector(".counter").textContent = (work.dataset.demo === 'true' ? 'Демо ИИ · цена условная · ' : '') + (current + 1) + ' из ' + selection.length
   }
 
   for (const work of works) {

@@ -1,0 +1,23 @@
+<% content_for :title, "Картины · Галерея" %>
+<main class="studio catalog">
+  <%= render "nav", title: "Картины" %>
+  <div class="toolbar">
+    <strong>Всего работ — <%= @paintings.size %></strong>
+    <%= link_to "＋ Добавить картину", new_painting_path, class: "primary add" %>
+  </div>
+  <% @paintings.each do |work| %>
+    <article>
+      <%= image_tag(work.demo_file || thumbnail_painting_path(work), alt: "", loading: "lazy") %>
+      <div>
+        <small><%= work.published? ? "В галерее" : "Черновик" %><%= " · Демо" if work.demo? %></small>
+        <h2><%= link_to work.name, edit_painting_path(work) %></h2>
+        <small><%= work.genre %> · <%= work.size %> см</small>
+      </div>
+      <div class="row">
+        <%= link_to "Изменить", edit_painting_path(work) %>
+        <%= link_to "Скачать оригинал", original_painting_path(work) %>
+        <%= link_to "Удалить", confirm_painting_path(work), class: "danger" %>
+      </div>
+    </article>
+  <% end %>
+</main>
