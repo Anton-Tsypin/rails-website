@@ -1,18 +1,46 @@
-<% content_for :title, "Сайт в разработке" %>
+<% content_for :title, "Зяблик — галерея живописи" %>
 <% content_for :head do %>
-  <%= javascript_include_tag "meadow", defer: true %>
+  <%= javascript_include_tag "meadow", "gallery", defer: true %>
 <% end %>
-<div id="meadow" aria-hidden="true">
-  <%= image_tag "zyablik.webp", alt: "", hidden: true %>
-</div>
+<header>
+  <div id="meadow" aria-hidden="true">
+    <%= image_tag "zyablik.webp", alt: "", hidden: true %>
+  </div>
+  <div class="identity">
+    <h1>Зяблик</h1>
+    <p>Галерея живописи</p>
+  </div>
+  <button hidden id="motion" type="button" aria-label="Приостановить анимацию">
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
+      <path d="M6 4h4v16H6zm8 0h4v16h-4z"/>
+      <path d="M6 3v18l15-9z"/>
+    </svg>
+  </button>
+</header>
 <main>
-  <small>Ruby on Rails</small>
-  <h1>Сайт <span>в разработке</span></h1>
-  <p>Здесь скоро появится первая версия сайта.</p>
+  <div class="toolbar">
+    <div role="group" aria-label="Жанр" class="filters">
+      <% ["Все работы", *@works.map(&:second).uniq].each_with_index do |label, index| %>
+        <button data-filter="<%= label unless index.zero? %>" aria-pressed="<%= index.zero? %>"><%= label %></button>
+      <% end %>
+    </div>
+    <small>Демо · изображения созданы ИИ</small>
+  </div>
+  <section aria-label="Картины">
+    <% @works.each_with_index do |(name, genre, description), i| %>
+      <a href="<%= image_path "demo-#{i}.webp" %>" data-genre="<%= genre %>" aria-haspopup="dialog">
+        <%= image_tag "demo-#{i}.webp", alt: description, width: 506, height: 506, loading: i < 3 ? "eager" : "lazy" %>
+        <span><%= name %></span>
+      </a>
+    <% end %>
+  </section>
 </main>
-<button hidden id="motion" type="button" aria-label="Приостановить анимацию">
-  <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
-    <path d="M6 4h4v16H6zm8 0h4v16h-4z"/>
-    <path d="M6 3v18l15-9z"/>
-  </svg>
-</button>
+<dialog aria-labelledby="caption">
+  <button class="close" aria-label="Закрыть" autofocus>×</button>
+  <img alt="">
+  <div class="controls">
+    <button aria-label="Предыдущая работа">←</button>
+    <div aria-live="polite"><strong id="caption"></strong><small></small></div>
+    <button aria-label="Следующая работа">→</button>
+  </div>
+</dialog>

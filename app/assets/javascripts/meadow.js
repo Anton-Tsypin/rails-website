@@ -1,5 +1,6 @@
 (() => {
   const meadow = document.querySelector("#meadow")
+  const header = meadow.parentElement
   const sprite = meadow.querySelector("img")
   const button = document.querySelector("#motion")
   const reduced = matchMedia("(prefers-reduced-motion: reduce)")
@@ -25,18 +26,22 @@
 
   function draw(b) {
     b.node.style.transform = 'translate3d(' + (b.x - b.size / 2) + 'px,' +
-      (b.y - b.size / 2) + 'px,0) rotate(' + (b.tilt + b.vx * .013) +
+      (b.y - b.size / 2) + 'px,0) rotate(' + (b.tilt + b.vx * .018) +
       'deg) scaleX(' + b.face + ')'
   }
 
   function layout() {
     width = meadow.clientWidth
     height = meadow.clientHeight
-    obstacles = [document.querySelector("main"), button].map(el => el.getBoundingClientRect())
-    const base = Math.min(138, Math.sqrt(width * height) / 8, Math.min(width, height) / 5)
-    reach = base * 1.65
-    if (!base) return
-    const count = Math.min(34, Math.round(width * height / (base * base * 3.65)))
+    if (!width || !height) return
+    const top = meadow.getBoundingClientRect().top
+    obstacles = [header.querySelector(".identity"), button].map(el => {
+      const box = el.getBoundingClientRect()
+      return { left: box.left, right: box.right, top: box.top - top, bottom: box.bottom - top }
+    })
+    const base = Math.min(76, Math.sqrt(width * height) / 10)
+    reach = base * 2.15
+    const count = clamp(Math.round(width / 55) + 9, 23, 44)
     flock = []
     meadow.replaceChildren()
     // Spread home positions across the available space, largest first.
@@ -57,7 +62,7 @@
         for (const other of flock) {
           gap = Math.min(gap, (Math.hypot(other.x-x, other.y-y) - other.r - r) / 2)
         }
-        if (gap > best) {
+        if (gap > Math.max(best, 3)) {
           best = gap
           home = { x, y }
         }
@@ -99,35 +104,34 @@
     for (const b of flock) {
       b.oldX = b.x
       b.oldY = b.y
-      let ax = (b.home.x - b.x) * 14
-      let ay = (b.home.y - b.y) * 14
+      // Approach a desired velocity without a spring. Return more slowly than escape.
+      let vx = (b.home.x - b.x) * 1.25
+      let vy = (b.home.y - b.y) * 1.25
       if (pointer) {
         const dx = b.x - pointer.x, dy = b.y - pointer.y
         const d = Math.hypot(dx, dy)
         if (d < reach) {
-          const force = (reach - d) * 95
-          ax += force * (d ? dx / d : -b.face)
-          ay += force * (d ? dy / d : .25)
-          // Slide along an edge when the direct escape route is blocked.
-          const margin = b.r + 12
-          if ((b.x < margin && dx < 0) || (b.x > width - margin && dx > 0)) {
-            ay += force * (pointer.y < height / 2 ? .45 : -.45)
-          }
-          if ((b.y < margin && dy < 0) || (b.y > height - margin && dy > 0)) {
-            ax += force * (pointer.x < width / 2 ? .45 : -.45)
-          }
+          const t = 1 - d / reach
+          const speed = reach * 2.4 * t * t * (3 - 2 * t)
+          vx += speed * (d ? dx / d : -b.face)
+          vy += speed * (d ? dy / d : .25)
+          const pad = b.r + 4
+          const blockX = clamp(1 - (Math.min(b.x, width-b.x) - pad) / b.r, 0, 1)
+          const blockY = clamp(1 - (Math.min(b.y, height-b.y) - pad) / b.r, 0, 1)
+          if ((b.x - width/2) * dx > 0) vy += speed * blockX * (pointer.y < height/2 ? .5 : -.5)
+          if ((b.y - height/2) * dy > 0) vx += speed * blockY * (pointer.x < width/2 ? .5 : -.5)
         }
       }
-      b.x += (b.vx + ax * dt) * dt / (1 + 8 * dt)
-      b.y += (b.vy + ay * dt) * dt / (1 + 8 * dt)
+      const blend = 1 - Math.exp(-dt * 16)
+      b.x += (b.vx + (vx - b.vx) * blend) * dt
+      b.y += (b.vy + (vy - b.vy) * blend) * dt
       confine(b)
     }
     // Project contacts several times so neighbours can give way at edges.
-    for (let i = 0; i < 5; i++) separate()
+    for (let i = 0; i < 3; i++) separate()
     for (const b of flock) {
       b.vx = (b.x - b.oldX) / dt
       b.vy = (b.y - b.oldY) / dt
-      if (Math.abs(b.vx) > 95) b.face = -Math.sign(b.vx)
     }
   }
 
@@ -165,25 +169,26 @@
   function repel(event) {
     clearTimeout(releaseTimer)
     if (paused) return
-    pointer = { x: event.clientX, y: event.clientY }
+    pointer = { x: event.clientX, y: event.clientY - header.getBoundingClientRect().top }
     wake()
   }
 
   button.hidden = false
   button.onclick = () => setPaused(!paused)
   reduced.onchange = () => setPaused(reduced.matches)
-  window.addEventListener("pointermove", repel, { passive: true })
-  window.addEventListener("pointerdown", repel, { passive: true })
+  header.addEventListener("pointermove", repel, { passive: true })
+  header.addEventListener("pointerdown", repel, { passive: true })
   // Keep a short tap active long enough to be seen even between frames.
   window.addEventListener("pointerup", e => {
     if (e.pointerType !== "mouse") releaseTimer = setTimeout(reset, 240)
   })
   window.addEventListener("pointercancel", reset)
-  document.documentElement.addEventListener("pointerleave", e => {
+  header.addEventListener("pointerleave", e => {
     if (e.pointerType === "mouse") reset()
   })
   document.addEventListener("visibilitychange", reset)
   window.addEventListener("blur", reset)
+  window.addEventListener("scroll", () => { if (pointer) reset() }, { passive: true })
   new ResizeObserver(layout).observe(meadow)
   setPaused(paused)
   layout()
