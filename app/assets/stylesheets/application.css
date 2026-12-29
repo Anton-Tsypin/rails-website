@@ -1,0 +1,4 @@
+body { margin: 0; display: grid; min-height: 100svh; place-items: center; background: #faf6ee; color: #242322; font: 1.15rem system-ui, sans-serif; }
+main { padding: 2rem; }
+small { font-weight: bold; letter-spacing: .16em; color: #b42a24; }
+h1 { font: bold clamp(2.7rem, 7vw, 6rem)/1.05 Georgia, serif; letter-spacing: -.05em; margin: .35em 0; }
