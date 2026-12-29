@@ -1,0 +1,8 @@
+{
+  "name": "Rails",
+  "image": "mcr.microsoft.com/devcontainers/ruby:1-3.4-bookworm",
+  "forwardPorts": [3000],
+  "portsAttributes": {"3000": {"label": "Rails", "onAutoForward": "notify"}},
+  "postCreateCommand": "bundle install && bin/rails db:prepare",
+  "postStartCommand": "mkdir -p log && nohup bin/rails server -b 0.0.0.0 -p 3000 > log/server.log 2>&1 < /dev/null &"
+}
