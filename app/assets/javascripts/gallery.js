@@ -19,8 +19,8 @@
     const work = selection[current]
     image.src = work.href
     image.alt = work.querySelector("img").alt
-    viewer.querySelector("strong").textContent = work.textContent.trim()
-    viewer.querySelector("small").textContent = 'Демо · ИИ   /   ' + (current + 1) + ' из ' + selection.length
+    viewer.querySelector("#caption").replaceChildren(work.querySelector(".caption").cloneNode(true))
+    viewer.querySelector(".counter").textContent = 'Демо ИИ · цена условная · ' + (current + 1) + ' из ' + selection.length
   }
 
   for (const work of works) {

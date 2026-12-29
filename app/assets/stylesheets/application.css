@@ -5,55 +5,71 @@ header {
   position: relative;
   display: grid;
   place-items: center;
-  height: clamp(320px, 42svh, 490px);
+  height: clamp(165px, 22svh, 240px);
   background: #e5e8df radial-gradient(#39453320 .8px, transparent 1px) center / 20px 20px;
   border-bottom: 1px solid #27321e20;
 }
 #meadow { position: absolute; inset: 0; overflow: hidden; pointer-events: none }
 #meadow img { position: absolute; inset: 0 auto auto 0; will-change: transform }
 .identity { text-align: center; position: relative; padding: 8px }
-h1 { margin: 0; font-size: clamp(64px, 9vw, 142px); line-height: 1; font-weight: 850; letter-spacing: -.08em; padding-right: .07em }
-.identity p { margin: 16px 0 0; text-transform: uppercase; font: bold clamp(11px, 1vw, 15px) monospace; letter-spacing: .22em }
+h1 { margin: 0; font-size: clamp(27px, 4vw, 66px); line-height: 1; font-weight: 850; letter-spacing: -.055em; padding-right: .07em }
 #motion { position: absolute; top: 16px; right: 18px; width: 42px; height: 42px; border-radius: 50%; border: 1px solid #1a211a55 }
 #motion:hover { background: #ffffff75 }
 #motion svg { vertical-align: middle; width: 16px }
 #motion.paused path:first-child, #motion:not(.paused) path:last-child { display: none }
 main { width: min(92%, 1580px); margin: auto; padding-bottom: 64px }
 .toolbar, .filters, .controls { display: flex; align-items: center; justify-content: space-between }
-.toolbar { padding: 30px 0; gap: 14px; flex-wrap: wrap }
-.filters { gap: 8px }
+.toolbar { padding: 24px 0; gap: 14px; flex-wrap: wrap }
+.filters { gap: 8px; justify-content: flex-start; flex-wrap: wrap }
 .filters button { font-size: 15px; font-weight: 550; padding: 10px 19px; border: 1px solid #1a211a35; border-radius: 40px }
 .filters button:hover { border-color: currentColor }
 .filters [aria-pressed=true] { background: #1a211a; color: white }
-small { color: #63685e; font-size: 13px }
+small { text-wrap: balance; color: #63685e; font-size: 13px }
 section { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 40px 2vw }
 a { color: inherit; text-decoration: none; cursor: zoom-in }
 a img { width: 100%; height: auto; display: block }
-a span { display: flex; justify-content: space-between; font-weight: 600; font-size: clamp(17px,1.5vw,24px); letter-spacing: -.035em; padding-top: 12px }
-a span::after { content: ""; width: 1em; height: 1em; margin-top: .24em; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M3 17L17 3M4 3H17V16' fill='none' stroke='%231a211a' stroke-width='1.6'/%3E%3C/svg%3E") }
-a:hover span { color: #546526 }
+a:hover strong { color: #546526 }
 body:has(dialog[open]) { overflow: hidden }
 dialog { background: transparent; color: white; border: none; padding: 0; max-width: 94vw; max-height: 100dvh }
 dialog::backdrop { background: #101411fa }
-dialog img { display: block; width: min(92vw, 74dvh, 860px); height: auto }
+dialog img { display: block; width: min(92vw, 100dvh - 220px, 860px); height: auto }
 dialog button { font-size: 30px; width: 48px; height: 48px; border-radius: 50% }
 dialog button:hover { background: #ffffff25 }
 dialog .close { display: block; margin: 0 0 6px auto }
-.controls { text-align: center; padding: 14px 0 }
+.controls { text-align: center; max-width: 680px; margin: auto; padding: 10px 0 }
 .controls small { display: block; color: #c8ccc4; margin-top: 4px }
 @media (max-width: 740px) {
-  header { height: 340px }
+  header { height: 178px }
   main { width: 91% }
   .toolbar { padding: 22px 0 16px }
-  .filters { gap: 5px; width: 100% }
-  .filters button { font-size: clamp(12px,3.4vw,15px); padding: 10px 0; flex: auto }
+  .filters { gap: 6px; width: 100% }
+  .filters button { font-size: clamp(12px,3.4vw,15px); padding: 9px 12px }
   section { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 24px 14px }
-  a span { font-size: 15px; padding-top: 7px }
 }
-@media (max-width: 480px) {
+.caption { display: grid; gap: 3px 8px; align-items: baseline }
+a .caption { padding-top: 13px; grid-template-columns: 1fr auto }
+.caption strong { font-size: clamp(18px,1.5vw,24px); letter-spacing: -.03em; line-height: 1.2 }
+.caption b { font-size: 16px; font-weight: 600 }
+.caption small { grid-column: 1 / -1; font-size: 14px }
+.caption small:first-of-type { margin-top: 4px }
+dialog { width: min(94vw, 860px) }
+dialog img { margin-inline: auto }
+.controls button { flex-shrink: 0 }
+.controls .caption { gap: 0; display: block }
+.controls b { display: block; margin-top: 4px }
+.controls small { margin: 1px 0 }
+.controls .counter { margin-top: 6px; font-size: 12px }
+@media (max-width: 960px) {
+  section { grid-template-columns: repeat(2,minmax(0,1fr)) }
+}
+@media (max-width: 600px) {
   section { grid-template-columns: 1fr }
-  a span { font-size: 19px }
+  .controls .caption small { font-size: 12px }
+  #motion { top: 6px; right: 6px; width: 36px; height: 36px }
 }
-@media (max-height: 560px) {
-  dialog img { width: min(90vw, 100dvh - 134px) }
+@media (max-height: 540px) and (orientation: landscape) {
+  dialog[open] { display: flex; align-items: center; width: 96vw }
+  dialog img { width: min(46vw,88dvh) }
+  .controls { flex: 1 }
+  dialog .close { position: absolute; top: 0; right: 0 }
 }
