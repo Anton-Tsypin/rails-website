@@ -9,6 +9,10 @@ class HomeTest < ActionDispatch::IntegrationTest
     assert_select "a .caption b", text: /₽/, count: 12
     assert_select "a > .caption small", count: 24
     assert_select "[data-filter]", count: 5
+    assert_select ".view-switch [data-view]", count: 2
+    assert_select ".filters button:first-child sup", "12"
+    assert_select "button.expand[aria-haspopup=dialog]", count: 12
+    assert_select ".demo-label", count: 12
     assert_select "[data-save]", count: 12
     assert_select "#artist", count: 0
     assert_select "dialog", count: 1

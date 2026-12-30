@@ -6,6 +6,29 @@
   let selection = works, current = 0
 
   const saved = document.querySelector("#saved")
+  const grid = document.querySelector(".gallery section")
+  const switcher = document.querySelector(".view-switch")
+  const views = switcher.querySelectorAll("[data-view]")
+  function setView(view) {
+    grid.classList.toggle("large", view === "large")
+    if (view === "large") {
+      for (const work of works) {
+        if (work.dataset.demo === "false") work.querySelector("img").src = work.dataset.image
+      }
+    }
+    for (const button of views) button.setAttribute("aria-pressed", button.dataset.view === view)
+  }
+  switcher.hidden = false
+  for (const button of views) {
+    button.onclick = () => {
+      setView(button.dataset.view)
+      try { localStorage.setItem("gallery.view", button.dataset.view) } catch {}
+    }
+  }
+  try {
+    if (localStorage.getItem("gallery.view") === "large") setView("large")
+  } catch {}
+
   let genre = ""
   function filterWorks() {
     const favorites = saved.getAttribute("aria-pressed") === "true"
@@ -42,11 +65,17 @@
   }
 
   for (const work of works) {
+    const expand = work.closest(".piece").querySelector(".expand")
+    expand.hidden = false
+    expand.onclick = () => {
+      show(selection.indexOf(work))
+      viewer.showModal()
+    }
     work.onclick = event => {
       if (!event.target.matches("img") || event.ctrlKey || event.metaKey || event.shiftKey) return
       event.preventDefault()
-      show(selection.indexOf(work))
-      viewer.showModal()
+      expand.focus({ preventScroll: true })
+      expand.click()
     }
   }
   const [close, previous, next] = viewer.querySelectorAll("button")

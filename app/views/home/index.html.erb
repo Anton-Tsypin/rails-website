@@ -4,14 +4,15 @@
   <%= javascript_include_tag "meadow", defer: true if @design.flock %>
   <%= render "home/theme" %>
 <% end %>
-<header>
+<header id="top">
   <% if @design.flock %>
     <div id="meadow" aria-hidden="true">
       <%= image_tag "zyablik.webp", alt: "", hidden: true %>
     </div>
   <% end %>
   <div class="identity">
-    <h1><%= @design.title %></h1>
+    <% title = @design.title.strip.rpartition(" ") %>
+    <h1><%= title.first %><%= title.second %><em><%= title.last %></em></h1>
     <% if @design.subtitle.present? %><p><%= @design.subtitle %></p><% end %>
   </div>
   <% if @design.flock %>
@@ -23,7 +24,7 @@
     </button>
   <% end %>
 </header>
-<main>
+<main class="gallery">
   <% if @exhibitions.present? %>
     <nav class="exhibitions" aria-label="Выставки">
       <strong>Выставки</strong>
@@ -33,49 +34,64 @@
       <% end %>
     </nav>
   <% end %>
-  <div class="toolbar">
+  <div class="gallery-nav">
     <% if @design.filters %>
-    <div role="group" aria-label="Жанр" class="filters">
-      <% ["Все работы", *@works.map(&:genre).uniq].each_with_index do |label, index| %>
-        <button data-filter="<%= label unless index.zero? %>" aria-pressed="<%= index.zero? %>"><%= label %></button>
-      <% end %>
-    </div>
+      <div role="group" aria-label="Жанр" class="filters">
+        <% genres = @works.map(&:genre).tally %>
+        <% [["", @works.size], *genres].each do |genre, count| %>
+          <button data-filter="<%= genre %>" aria-pressed="<%= genre.empty? %>"><%= genre.presence || "Все работы" %><sup><%= count %></sup></button>
+        <% end %>
+      </div>
     <% end %>
-    <div class="tools">
-      <% if @design.takes_orders? %><a href="#order">Заказать картину ↓</a><% end %>
-      <% if @design.profile? %><a href="#artist">О художнице ↓</a><% end %>
+    <div class="gallery-actions">
+      <% if @design.takes_orders? %><a href="#order">Заказать картину</a><% end %>
+      <% if @design.profile? %><a href="#artist">О художнице</a><% end %>
       <button id="saved" hidden aria-pressed="false"><%= render "home/heart" %> Избранное <span></span></button>
+      <div hidden class="view-switch" role="group" aria-label="Размер изображений">
+        <button data-view="large" aria-label="Крупные работы" title="Крупные работы" aria-pressed="false">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M1 1h8v8H1zM11 1h8v8h-8zM1 11h8v8H1zM11 11h8v8h-8z"/></svg>
+        </button>
+        <button data-view="grid" aria-label="Компактная сетка" title="Компактная сетка" aria-pressed="true">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M1 1h5v5H1zM7.5 1h5v5h-5zM14 1h5v5h-5zM1 7.5h5v5H1zM7.5 7.5h5v5h-5zM14 7.5h5v5h-5zM1 14h5v5H1zM7.5 14h5v5h-5zM14 14h5v5h-5z"/></svg>
+        </button>
+      </div>
     </div>
   </div>
-  <% if @works.any?(&:demo?) %><small class="demo-note">Демо · Изображения созданы ИИ, параметры и цены условные</small><% end %>
   <% if @works.empty? %><p>Скоро здесь появятся работы.</p><% end %>
   <p id="empty" hidden role="status">В этой подборке пока нет работ. Нажмите на сердце рядом с картиной, чтобы сохранить её в этом браузере.</p>
   <section aria-label="Картины">
-    <% mixed = @works.any?(&:demo?) && @works.any? { |item| !item.demo? } %>
     <% @works.each_with_index do |work, i| %>
       <article class="piece">
-      <a href="<%= artwork_path(work) %>" data-image="<%= preview_path(work) %>" data-demo="<%= work.demo? %>" data-genre="<%= work.genre %>">
-        <%= image_tag work.demo_file || art_path(work, "thumbnail", v: work.lock_version), class: "gallery-piece", alt: work.description, width: 506, height: 506, loading: i < 3 ? "eager" : "lazy" %>
-        <span class="caption">
-          <strong><%= @design.fill(:heading, work) %><%= " · Демо" if work.demo? && mixed %></strong>
-          <b><%= @design.fill(:price, work) %></b>
-          <% @design.fill(:details, work).lines.each do |line| %>
-            <small><%= line.strip %></small>
-          <% end %>
-        </span>
-        <span class="piece-link">О картине ↗</span>
-        <template>
-          <span class="caption">
-            <% @design.fill(:viewer, work).lines.each_with_index do |line, n| %>
-              <%= content_tag(n.zero? ? :strong : :small, line.strip) %>
-            <% end %>
+        <a href="<%= artwork_path(work) %>" data-image="<%= preview_path(work) %>" data-demo="<%= work.demo? %>" data-genre="<%= work.genre %>">
+          <span class="canvas">
+            <%= image_tag work.demo_file || art_path(work, "thumbnail", v: work.lock_version), class: "gallery-piece", alt: work.description, width: 506, height: 506, loading: i < 4 ? "eager" : "lazy" %>
           </span>
-        </template>
-      </a>
-      <button hidden class="save" data-save="<%= work.id %>" aria-label="Избранное · <%= work.name %>"><%= render "home/heart" %></button>
+          <span class="caption">
+            <strong><%= @design.fill(:heading, work) %></strong>
+            <% @design.fill(:details, work).lines.each do |line| %>
+              <small><%= line.strip %></small>
+            <% end %>
+            <span class="price-line">
+              <b><%= @design.fill(:price, work) %></b>
+              <% if work.demo? %><span class="demo-label" title="Создано ИИ. Цена условная.">Демо ИИ</span><% end %>
+            </span>
+          </span>
+          <template>
+            <span class="caption">
+              <% @design.fill(:viewer, work).lines.each_with_index do |line, n| %>
+                <%= content_tag(n.zero? ? :strong : :small, line.strip) %>
+              <% end %>
+            </span>
+          </template>
+        </a>
+        <button hidden class="expand" aria-haspopup="dialog" aria-label="Увеличить · <%= work.name %>">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 10V4h6m4 0h6v6M4 14v6h6m4 0h6v-6"/></svg>
+        </button>
+        <button hidden class="save" data-save="<%= work.id %>" aria-label="Избранное · <%= work.name %>"><%= render "home/heart" %></button>
       </article>
     <% end %>
   </section>
+  <% if @works.any?(&:demo?) %><small class="demo-note">Работы с пометкой «Демо ИИ» созданы нейросетью. Их параметры и цены условные.</small><% end %>
   <% if @design.profile? %>
     <aside id="artist">
       <div>
@@ -87,13 +103,14 @@
     </aside>
   <% end %>
   <%= render "home/order" if @design.takes_orders? %>
+  <%= render "home/gallery_footer" %>
 </main>
 <dialog aria-labelledby="caption">
   <button class="close" aria-label="Закрыть" autofocus>×</button>
   <img alt="">
   <div class="controls">
     <button aria-label="Предыдущая работа">←</button>
-    <div aria-live="polite"><div id="caption"></div><small class="counter"></small><a id="more">О картине ↗</a></div>
+    <div aria-live="polite"><div id="caption"></div><small class="counter"></small><a id="more">О картине</a></div>
     <button aria-label="Следующая работа">→</button>
   </div>
 </dialog>

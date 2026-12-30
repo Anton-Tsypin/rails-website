@@ -1,11 +1,14 @@
   <style>
     body {
       --ink: <%= @design.ink %>;
+      --on-accent: <%= @design.accent_text %>;
+      --accent: <%= @design.accent %>;
+      --display: <%= @design.font == "mono" ? "monospace" : "Literata, Georgia, serif" %>;
       --paper: <%= @design.paper %>;
       --sky: <%= @design.sky %>;
       --banner: <%= @design.banner %>px;
       --columns: <%= @design.columns %>;
-      --type: <%= { "sans" => "system-ui", "serif" => "Georgia, serif", "mono" => "monospace" }.fetch(@design.font) %>;
+      --type: <%= { "sans" => "Manrope, system-ui", "serif" => "Literata, Georgia, serif", "mono" => "monospace" }.fetch(@design.font) %>;
     }
   </style>
   <%= javascript_include_tag "collection", defer: true %>

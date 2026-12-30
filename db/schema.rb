@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_07_04_000000) do
+ActiveRecord::Schema[8.1].define(version: 2026_07_05_000000) do
   create_table "admin_sessions", force: :cascade do |t|
     t.datetime "expires_at", null: false
   end
@@ -37,6 +37,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_07_04_000000) do
     t.string "contact_email", default: "", null: false
     t.string "telegram", default: "", null: false
     t.boolean "commissions", default: false, null: false
+    t.string "accent", default: "#2448b4", null: false
   end
 
   create_table "painting_images", force: :cascade do |t|

@@ -1,5 +1,5 @@
 class GallerySetting < ApplicationRecord
-  FIELDS = %i[title subtitle artist_name bio telegram contact_email commissions paper ink sky font columns banner flock filters heading price details viewer].freeze
+  FIELDS = %i[title subtitle artist_name bio telegram contact_email commissions paper ink sky accent font columns banner flock filters heading price details viewer].freeze
   TAGS = %w[название цена краски размер стиль жанр].freeze
   TOKEN = /\{\{([^{}]+)\}\}/
 
@@ -9,6 +9,15 @@ class GallerySetting < ApplicationRecord
   validates :bio, length: { maximum: 2000 }
   validates :contact_email, length: { maximum: 254 }, format: { with: /\A[a-z0-9._+-]+@[a-z0-9.-]+\.[a-z]{2,}\z/i }, allow_blank: true
   validates :telegram, format: { with: /\A[a-z][a-z0-9_]{4,31}\z/i }, allow_blank: true
+
+  def accent_text
+    channels = accent.delete_prefix("#").scan(/../).map do |hex|
+      c = hex.hex / 255.0
+      c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055)**2.4
+    end
+    luminance = channels.zip([0.2126, 0.7152, 0.0722]).sum { |c, weight| c * weight }
+    luminance > 0.179 ? "#000" : "#fff"
+  end
 
   def takes_orders?
     commissions && (contact_email.present? || telegram.present?)
@@ -20,7 +29,7 @@ class GallerySetting < ApplicationRecord
 
   validates :title, :heading, :viewer, presence: true
   validates :title, :subtitle, length: { maximum: 60 }
-  validates :paper, :ink, :sky, format: { with: /\A#[0-9a-f]{6}\z/i }
+  validates :paper, :ink, :sky, :accent, format: { with: /\A#[0-9a-f]{6}\z/i }
   validates :columns, inclusion: { in: 2..4 }
   validates :banner, numericality: { only_integer: true, in: 120..360 }
   validates :font, inclusion: { in: %w[sans serif mono] }

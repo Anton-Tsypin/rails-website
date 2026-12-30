@@ -51,6 +51,22 @@ class AdminTest < ActionDispatch::IntegrationTest
     assert_redirected_to admin_login_path
   end
 
+  test "accent validates color, supports preview and exports the published value" do
+    sign_in
+    get admin_path
+    assert_select "input#design_accent[type=color]"
+    post admin_path, params: { design: { accent: "red" } }
+    assert_response :unprocessable_content
+    post admin_path, params: { design: { accent: "#ffefaf" }, preview: "1" }
+    assert_includes response.body, "--on-accent: #000;"
+    assert_empty GallerySetting.all
+    post admin_path, params: { design: { accent: "#123456" } }
+    get admin_export_path
+    assert_equal "#123456", JSON.parse(response.body)["accent"]
+    get root_path
+    assert_includes response.body, "--on-accent: #fff;"
+  end
+
   test "templates only replace known fields and escape markup" do
     sign_in
     post admin_path, params: { design: { heading: "{{неизвестно}}", ink: "red;}" } }

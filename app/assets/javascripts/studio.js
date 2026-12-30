@@ -20,7 +20,7 @@
       const file = event.target.files[0]
       if (!file || file.size > 20000) throw Error()
       const data = JSON.parse(await file.text())
-      for (const key of ["artist_name", "bio", "contact_email", "telegram"]) {
+      for (const key of ["artist_name", "bio", "contact_email", "telegram", "accent"]) {
         if (!(key in data)) data[key] = form.querySelector("#design_" + key).value
       }
       if (!("commissions" in data)) data.commissions = false

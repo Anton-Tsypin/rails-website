@@ -6,29 +6,57 @@ header {
   display: grid;
   place-items: center;
   min-height: var(--banner);
-  background: var(--sky) radial-gradient(#39453320 .8px, transparent 1px) center / 20px 20px;
+  background: linear-gradient(115deg, color-mix(in srgb, var(--sky), var(--paper) 35%), var(--sky));
   border-bottom: 1px solid #27321e20;
 }
 #meadow { position: absolute; inset: 0; overflow: hidden; pointer-events: none }
 #meadow img { position: absolute; inset: 0 auto auto 0; will-change: transform }
-.identity { text-align: center; position: relative; padding: 8px }
+.identity { text-align: center; position: relative; padding: 12px 10px 18px }
+.identity h1 {
+  font: 540 clamp(26px, 3.7vw, 60px)/1.26 var(--display);
+  letter-spacing: -.044em; text-wrap: balance
+}
+.identity em { font-weight: 480; position: relative; display: inline-block; max-width: 100%; margin-left: .03em }
+.identity em::after, .filters [aria-pressed=true]::after {
+  content: ""; position: absolute; left: 1%; width: 101%; height: .23em; bottom: -.04em;
+  background: var(--accent); mask: url("stroke.svg") center / 100% 100% no-repeat;
+  transform: rotate(-1.5deg); pointer-events: none
+}
 h1 { margin: 0; font-size: clamp(27px, 4vw, 66px); line-height: 1; font-weight: 850; letter-spacing: -.055em; padding-right: .07em }
 #motion { position: absolute; top: 16px; right: 18px; width: 42px; height: 42px; border-radius: 50%; border: 1px solid #1a211a55 }
 #motion:hover { background: #ffffff75 }
 #motion svg { vertical-align: middle; width: 16px }
 #motion.paused path:first-child, #motion:not(.paused) path:last-child { display: none }
 main { width: min(92%, 1580px); margin: auto; padding-bottom: 64px }
-.toolbar, .filters, .controls { display: flex; align-items: center; justify-content: space-between }
+.toolbar, .controls, .gallery-nav, .gallery-actions, .filters, .view-switch, #saved {
+  display: flex; align-items: center; justify-content: space-between
+}
 .toolbar { padding: 24px 0; gap: 14px; flex-wrap: wrap }
-.filters { gap: 8px; justify-content: flex-start; flex-wrap: wrap }
-.filters button { font-size: 15px; font-weight: 550; padding: 10px 19px; border: 1px solid #1a211a35; border-radius: 40px }
-.filters button:hover { border-color: currentColor }
-.filters [aria-pressed=true] { background: #1a211a; color: white }
+.gallery-nav { flex-wrap: wrap; padding: clamp(18px, 2vw, 32px) 0; gap: 12px 32px; font-weight: 650; font-size: 15px }
+.filters, .gallery-actions { justify-content: flex-start; gap: clamp(18px, 2.2vw, 38px); flex-wrap: wrap }
+.filters button { position: relative; min-height: 42px; padding: 0 1px; overflow-wrap: anywhere }
+.filters sup { font-size: 10px; margin-left: 4px; font-variant-numeric: tabular-nums }
+.filters [aria-pressed=true], .filters button:hover, .gallery-actions a:hover, #saved:hover, #saved[aria-pressed=true] { color: var(--accent) }
+.filters [aria-pressed=true]::after { height: 6px; bottom: 0 }
+.gallery-actions { margin-left: auto; gap: 20px }
+.gallery-actions a, .gallery-footer a { cursor: pointer }
+#saved { gap: 7px; min-height: 42px }
+#saved span { font-size: 12px; font-variant-numeric: tabular-nums }
+.view-switch { position: relative; padding-left: 13px; margin-right: -9px }
+.view-switch::before { content: ""; position: absolute; left: 0; height: 21px; border-left: 1px solid var(--hairline) }
+.view-switch button { width: 38px; height: 42px; display: grid; place-items: center; opacity: .45 }
+.view-switch button:hover, .view-switch button[aria-pressed=true] { opacity: 1 }
+.view-switch svg { width: 18px; height: 18px; fill: currentColor }
+.gallery, .work { --hairline: color-mix(in srgb, var(--ink) 20%, transparent) }
 small { text-wrap: balance; color: color-mix(in srgb, currentColor 78%, var(--paper, white)); font-size: 13px }
-section { display: grid; grid-template-columns: repeat(var(--columns), minmax(0,1fr)); gap: 40px 2vw }
+.gallery section {
+  display: grid; grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+  gap: clamp(34px, 3.5vw, 60px) clamp(16px, 1.8vw, 36px)
+}
+.gallery section.large { grid-template-columns: repeat(min(2, var(--columns) - 1), minmax(0, 1fr)) }
 a { color: inherit; text-decoration: none; cursor: zoom-in }
 a img { width: 100%; height: auto; display: block }
-a:hover strong { color: #546526 }
+a:hover strong { color: var(--accent, #546526) }
 body:has(dialog[open]) { overflow: hidden }
 dialog { background: transparent; color: white; border: none; padding: 0; max-width: 94vw; max-height: 100dvh }
 dialog::backdrop { background: #101411fa }
@@ -41,16 +69,27 @@ dialog .close { display: block; margin: 0 0 6px auto }
 @media (max-width: 740px) {
   main { width: 91% }
   .toolbar { padding: 22px 0 16px }
-  .filters { gap: 6px; width: 100% }
-  .filters button { font-size: clamp(12px,3.4vw,15px); padding: 9px 12px }
-  section { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 24px 14px }
 }
-.caption { display: grid; gap: 3px 8px; align-items: baseline }
-a .caption { padding-top: 13px; grid-template-columns: 1fr auto }
-.caption strong { font-size: clamp(18px,1.5vw,24px); letter-spacing: -.03em; line-height: 1.2 }
-.caption b { font-size: 16px; font-weight: 600 }
-.caption small { grid-column: 1 / -1; font-size: 14px }
-.caption small:first-of-type { margin-top: 4px }
+.caption { display: grid; gap: 3px; overflow-wrap: anywhere }
+a .caption { padding-top: 15px; grid-template-columns: minmax(0, 1fr) }
+.caption strong, .related strong { font: 530 clamp(20px, 1.55vw, 26px)/1.3 var(--display); letter-spacing: -.035em }
+a .caption strong { padding-right: 42px }
+a .caption strong::after, #more::after, .contact a::after, .work p a::after {
+  content: ""; display: inline-block; width: .62em; height: .62em;
+  vertical-align: .06em; background: currentColor;
+  mask: url("arrow-up-right.svg") center / contain no-repeat
+}
+a .caption strong::after, .work p a::after { margin-left: .34em; background: var(--accent) }
+#more::after { margin-left: .4em }
+.work .toolbar [data-save] svg { flex-shrink: 0 }
+.caption small { font-size: 14px; text-wrap: wrap }
+.caption small:first-of-type { margin-top: 6px }
+.price-line { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; justify-content: space-between; margin-top: 9px }
+.price-line b { font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums }
+.demo-label, .work-genre, #artist > div > small {
+  font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase;
+  color: color-mix(in srgb, var(--ink) 70%, var(--paper))
+}
 dialog { width: min(94vw, 860px) }
 dialog img { margin-inline: auto }
 .controls button { flex-shrink: 0 }
@@ -58,13 +97,38 @@ dialog img { margin-inline: auto }
 .controls b { display: block; margin-top: 4px }
 .controls small { margin: 1px 0 }
 .controls .counter { margin-top: 6px; font-size: 12px }
-@media (max-width: 960px) {
-  section { grid-template-columns: repeat(2,minmax(0,1fr)) }
+@media (max-width: 1040px) {
+  .gallery section { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  .gallery section.large { grid-template-columns: minmax(0, 1fr) }
+  .gallery-nav { font-size: 14px; column-gap: 20px }
+  .gallery-actions { gap: 14px }
+  .filters { gap: 15px }
+}
+@media (max-width: 800px) {
+  .filters {
+    order: 1; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin; width: 100%;
+    gap: 22px; padding-bottom: 3px
+  }
+  .filters button { white-space: nowrap; flex: none }
+  .gallery-actions { width: 100%; margin: 0; justify-content: space-between }
+  .gallery-nav { padding: 10px 0 16px; gap: 4px }
 }
 @media (max-width: 600px) {
-  section { grid-template-columns: 1fr }
+  .gallery section { gap: 28px 14px }
+  .gallery section:not(.large) .caption strong { font-size: 17px; padding-right: 28px }
+  .gallery section:not(.large) .caption strong::after { width: .56em; height: .56em }
+  .gallery section:not(.large) .caption small { font-size: 12px }
+  .gallery section:not(.large) .price-line b { font-size: 14px }
+  .gallery section:not(.large) .demo-label { font-size: 10px }
+  .gallery section:not(.large) .save { width: 32px; top: calc(100cqw + 5px); right: -6px }
+  .gallery section:not(.large) .save svg { width: 17px }
   .controls .caption small { font-size: 12px }
-  #motion { top: 6px; right: 6px; width: 36px; height: 36px }
+  .work .toolbar [data-save] span { display: none }
+  .work .toolbar [data-save] { padding: 0; width: 42px }
+  .work .toolbar { gap: 8px; padding: 12px 0 }
+  .work .toolbar > a { font-size: 14px }
+  .work .toolbar #copy { font-size: 12px; padding: 6px 10px }
+  #motion { top: 6px; right: 6px; width: 34px; height: 34px }
 }
 @media (max-height: 540px) and (orientation: landscape) {
   dialog[open] { display: flex; align-items: center; width: 96vw }
@@ -74,7 +138,6 @@ dialog img { margin-inline: auto }
 }
 .identity { max-width: min(80vw, 1000px); overflow-wrap: anywhere }
 .identity p { margin: 8px 0 0 }
-.caption { overflow-wrap: anywhere }
 .caption b:empty { display: none }
 .studio { max-width: 1500px; padding: 32px 0; color: #202b22 }
 .studio h1 { font-size: clamp(26px, 3vw, 40px); letter-spacing: -.045em }
@@ -145,23 +208,35 @@ dialog img { object-fit: contain; max-height: calc(100dvh - 220px) }
 
 [hidden] { display: none !important }
 .tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 14px; font-weight: 550 }
-.tools button, .tools a, .save {
+.tools button, .tools a {
   display: inline-flex; gap: 8px; align-items: center; justify-content: center;
   border: 1px solid #747b7160; padding: 10px 16px; border-radius: 32px; min-height: 42px;
 }
 .tools button:hover, .tools a:hover { border-color: currentColor }
 .tools [aria-pressed=true], .contact a:first-child { background: var(--ink); color: var(--paper) }
 [aria-pressed=true] svg { fill: currentColor }
-.piece { position: relative; min-width: 0 }
+.piece { position: relative; min-width: 0; container-type: inline-size }
 .piece a, .work a, #more, .tools a { cursor: pointer }
+.piece a, .canvas { display: block }
 .piece img, .work .full { cursor: zoom-in }
-.save {
-  position: absolute; top: 12px; right: 12px; width: 42px; padding: 0;
-  background: #fffef6ed; color: #22291e; border: 0; box-shadow: 0 2px 6px #0001
+.save, .expand { display: grid; place-items: center; position: absolute; width: 42px; height: 42px }
+.save { top: calc(100cqw + 9px); right: -9px }
+.save:hover, .save[aria-pressed=true] { color: var(--accent) }
+.expand { top: 12px; right: 12px; background: var(--paper); border-radius: 50%; cursor: zoom-in; opacity: 0 }
+.expand svg { width: 21px }
+.expand:focus-visible, .piece:hover .expand { opacity: 1 }
+@media (prefers-reduced-motion: no-preference) {
+  .expand, .save, .filters button, .piece strong { transition: opacity .18s, color .18s }
+  .save:active { transform: scale(.92) }
 }
-.save:hover { background: white }
-.save[aria-pressed=true] { color: #923320 }
-.demo-note { display: block; margin: -8px 0 18px }
+.demo-note { display: block; margin-top: 44px; text-wrap: pretty }
+.gallery-footer {
+  display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center;
+  padding-top: 24px; margin-top: 54px; border-top: 1px solid var(--hairline); overflow-wrap: anywhere;
+  font-size: 14px; font-weight: 650
+}
+.gallery-footer a:first-child { font: italic 500 21px var(--display); letter-spacing: -.03em }
+.gallery-footer a:hover { color: var(--accent) }
 #more { display: inline-block; font-size: 14px; padding: 8px; text-decoration: underline; text-underline-offset: 4px }
 #artist, .work > article { display: grid; align-items: center; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 6vw; overflow-wrap: anywhere }
 #artist, .work > article, .work dl div { border-top: 1px solid #747b7144; padding-top: 3vw }
@@ -171,7 +246,7 @@ dialog img { object-fit: contain; max-height: calc(100dvh - 220px) }
 .contact strong { display: block; margin-bottom: 14px }
 .work { max-width: 1300px }
 .work > article { padding-bottom: 6vw }
-.work .full img { max-height: 78dvh; object-fit: contain; background: #8881 }
+.work .full img { max-height: 78dvh; object-fit: contain }
 .work h1 { margin: 12px 0 16px; line-height: 1.1 }
 .work dl { margin: 28px 0 }
 .work dl div { display: flex; justify-content: space-between; padding: 12px 0; font-size: 15px }
@@ -185,10 +260,24 @@ dialog img { object-fit: contain; max-height: calc(100dvh - 220px) }
   .tools button, .tools a { padding: 8px 12px; font-size: 13px }
   .related { font-size: 14px }
 }
-.piece-link { display: inline-block; font-size: 14px; font-weight: 600; margin-top: 12px }
-.piece-link:hover { text-decoration: underline; text-underline-offset: 4px }
 
-#try-room { background: var(--ink); color: var(--paper); padding: 13px 22px }
+.work h1, .work > h2, #artist h2, #order h2 { font-family: var(--display); letter-spacing: -.045em; font-weight: 520 }
+.work h1 { line-height: 1.2 }
+.work-genre { color: var(--accent) }
+.work .work-price { font-size: clamp(22px, 2vw, 30px); letter-spacing: -.035em; margin-bottom: 18px }
+.work .work-price:empty { display: none }
+.work dl div:last-child { border-bottom: 1px solid var(--hairline) }
+.work dl div { padding: 15px 0 }
+.work dl dt { color: color-mix(in srgb, var(--ink) 75%, var(--paper)) }
+.work .full { display: block; background: color-mix(in srgb, var(--ink) 5%, var(--paper)) }
+
+.work .toolbar > a { font-size: 15px; font-weight: 680 }
+.work .toolbar > a:hover { color: var(--accent) }
+#try-room { background: var(--accent); color: var(--on-accent); padding: 15px 24px; font-weight: 670; border: none; border-radius: 6px; margin-bottom: 14px }
+#try-room:hover { box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent) }
+.related a { min-width: 0 }
+.related strong { font-size: clamp(14px, 1.5vw, 21px) }
+
 #interior {
   width: min(960px, 96vw, max(680px, 112dvh)); max-width: 96vw; max-height: 96dvh;
   background: var(--paper); color: var(--ink); border-radius: 15px; overscroll-behavior: contain

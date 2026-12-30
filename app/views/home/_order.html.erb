@@ -17,10 +17,10 @@
   </label>
   <div class="tools contact">
     <% if @design.contact_email.present? %>
-      <%= mail_to @design.contact_email, "Открыть почту ↗", subject: "Картина на заказ" %>
+      <%= mail_to @design.contact_email, "Открыть почту", subject: "Картина на заказ" %>
     <% end %>
     <% if @design.telegram.present? %>
-      <%= link_to "Открыть Telegram ↗", "https://t.me/#{@design.telegram}", rel: "noreferrer" %>
+      <%= link_to "Открыть Telegram", "https://t.me/#{@design.telegram}", rel: "noreferrer" %>
     <% end %>
   </div>
 </aside>

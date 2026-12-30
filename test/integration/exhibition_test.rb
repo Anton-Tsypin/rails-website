@@ -15,7 +15,7 @@ class ExhibitionTest < ActionDispatch::IntegrationTest
     assert_select "#order a[href='https://t.me/artist']"
     assert_select "#order option", count: 1
     get artwork_path(work)
-    assert_select "a", "Выставка «Вечер» ↗"
+    assert_select "a", "Выставка «Вечер»"
   end
 
   test "only published work counters change without affecting editor locks" do

@@ -7,24 +7,24 @@
   <meta property="og:description" content="<%= @work.demo? ? 'Демонстрационная работа · ИИ' : (@work.story.presence || @work.description).truncate(180) %>">
   <link rel="canonical" href="<%= artwork_url(@work) %>">
 <% end %>
-<main class="work">
+<main class="work" id="top">
   <nav class="toolbar">
     <%= link_to "← Все работы", root_path %>
     <div class="tools">
-      <button hidden data-save="<%= @work.id %>"><%= render "heart" %> Избранное</button>
+      <button hidden data-save="<%= @work.id %>" aria-label="Избранное"><%= render "heart" %> <span>Избранное</span></button>
       <button hidden id="copy" aria-live="polite">Скопировать ссылку</button>
     </div>
   </nav>
   <article>
     <%= link_to image_tag(preview_path(@work), alt: @work.description), preview_path(@work), class: "full" %>
     <div>
-      <small><%= [@work.genre, @work.year].compact.join("  ·  ") %></small>
+      <small class="work-genre"><%= [@work.genre, @work.year].compact.join("  ·  ") %></small>
       <h1><%= @work.name %></h1>
       <% if !@work.demo? && @design.artist_name.present? %>
         <%= link_to @design.artist_name, root_path(anchor: "artist") %>
       <% end %>
       <% if @work.exhibition.present? %>
-        <p><%= link_to "Выставка «#{@work.exhibition}» ↗", root_path(exhibition: @work.exhibition) %></p>
+        <p><%= link_to "Выставка «#{@work.exhibition}»", root_path(exhibition: @work.exhibition) %></p>
       <% end %>
       <p><%= @work.story %></p>
       <dl>
@@ -32,8 +32,9 @@
           <div><dt><%= label %></dt><dd><%= value %></dd></div>
         <% end %>
       </dl>
+      <h2 class="work-price"><%= @design.fill(:price, @work) %></h2>
       <div class="tools"><button hidden id="try-room" aria-haspopup="dialog"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 10 12 2l10 8M4 9v12h16V9M9 10h6v6H9z"/></svg>Примерить в интерьере</button></div>
-      <h2><%= @design.fill(:price, @work) %></h2>
+
       <% if @work.demo? %>
         <small>Демо · Изображение создано ИИ. Параметры и цена условные.</small>
       <% else %>
@@ -41,7 +42,7 @@
           <small><%= Painting::STATUS.fetch(@work.availability) %></small>
         <% end %>
         <%= render "contacts", work: @work %>
-        <% if @design.takes_orders? %><p><%= link_to "Заказать похожую картину ↗", root_path(example: @work.id, anchor: "order") %></p><% end %>
+        <% if @design.takes_orders? %><p><%= link_to "Заказать похожую картину", root_path(example: @work.id, anchor: "order") %></p><% end %>
       <% end %>
     </div>
   </article>
@@ -56,5 +57,6 @@
       <% end %>
     </div>
   <% end %>
+  <%= render "gallery_footer" %>
 </main>
 <%= render "interior" %>
