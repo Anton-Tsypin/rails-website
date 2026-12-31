@@ -3,13 +3,24 @@
     <h2 id="room-title"><%= @work.name %> · <%= @work.size %> см</h2>
     <form method="dialog"><button autofocus aria-label="Закрыть">×</button></form>
   </div>
-  <div class="wall" data-scene="living" data-background="<%= image_path('interiors.webp') %>">
-    <%= image_tag preview_path(@work), alt: @work.name, draggable: false, tabindex: 0, aria: { describedby: "move-tip" } %>
+  <div class="wall" data-scene="living" data-side="<%= image_path('side-room.webp') %>" data-background="<%= image_path('interiors.webp') %>">
+    <div class="projection-window">
+      <div class="wall-plane">
+        <div class="wall-grid" hidden aria-hidden="true"></div>
+        <%= image_tag preview_path(@work), alt: @work.name, draggable: false, tabindex: 0, aria: { describedby: "move-tip" } %>
+      </div>
+    </div>
+    <div class="corners" hidden>
+      <% ["Верхний левый", "Верхний правый", "Нижний правый", "Нижний левый"].each do |corner| %>
+        <button type="button" aria-label="<%= corner %> угол стены" aria-describedby="wall-tip"></button>
+      <% end %>
+    </div>
   </div>
   <div class="room-options">
     <div class="tools">
       <button data-room="living" aria-pressed="true">Гостиная</button>
       <button data-room="bed" aria-pressed="false">Спальня</button>
+      <button data-room="side" aria-pressed="false">Под углом</button>
       <button data-room="photo" aria-pressed="false">Своё фото</button>
       <input type="file" hidden accept="image/jpeg,image/webp,image/png">
       <label>Рама
@@ -23,8 +34,23 @@
       <button id="reset-room">По центру</button>
     </div>
     <div id="calibrate" hidden>
-      <label>Ширина стены в кадре, см <input type="number" value="350" min="10" max="5000" step="any"></label>
-      <small>Снимите стену прямо и укажите расстояние от левого края снимка до правого на уровне картины.</small>
+      <div class="tools">
+        <button id="adjust-wall" aria-expanded="true" aria-controls="wall-editor">Готово</button>
+        <button id="replace-photo">Другое фото</button>
+      </div>
+      <div id="wall-editor">
+        <small id="wall-tip">Перетащите четыре точки к углам прямоугольного участка стены. Совместите линии сетки с направлением потолка и пола.</small>
+        <div class="tools angles" role="group" aria-label="Примерный ракурс">
+          <button data-angle="1">Слева ближе · 45°</button>
+          <button data-angle="0">Прямо</button>
+          <button data-angle="-1">Справа ближе · 45°</button>
+        </div>
+        <div class="dimensions">
+          <label>Ширина, см <input type="number" id="wall-width" value="350" min="10" max="5000" step="any"></label>
+          <label>Высота, см <input type="number" id="wall-height" min="10" max="5000" step="any"></label>
+        </div>
+        <small>Укажите размеры выделенного участка. Если оставить высоту пустой, сайт оценит её по разметке.</small>
+      </div>
     </div>
     <p role="status" hidden></p>
     <small id="move-tip">Перемещайте картину пальцем, мышью или стрелками. Масштаб приблизительный.</small>

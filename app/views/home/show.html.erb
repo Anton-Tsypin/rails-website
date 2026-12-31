@@ -1,6 +1,7 @@
 <% content_for :title, [@work.name, @design.artist_name.presence, @design.title].compact.join(" · ") %>
 <% content_for :head do %>
   <%= render "home/theme" %>
+  <%= javascript_include_tag "wall_projection", defer: true %>
   <%= javascript_include_tag "interior", defer: true %>
   <meta property="og:title" content="<%= content_for(:title) %>">
   <meta property="og:image" content="<%= @work.demo? ? image_url(@work.demo_file) : art_url(@work, 'preview', v: @work.lock_version) %>">

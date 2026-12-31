@@ -28,7 +28,11 @@ class HomeTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "h1", work.name
     assert_select "#interior[data-size=?]", work.size
-    assert_select "#interior [data-room]", count: 3
+    assert_select "#interior [data-room]", count: 4
+    assert_select "#interior .corners button[aria-label]", count: 4
+    assert_select "#interior [data-angle]", count: 3
+    assert_select "#calibrate input[type=number]", count: 2
+    assert_select "script[defer][src*='wall_projection']"
     assert_select "#interior img[alt=?]", work.name
     assert_select "meta[property='og:image']"
     assert_includes response.body, "Демо"

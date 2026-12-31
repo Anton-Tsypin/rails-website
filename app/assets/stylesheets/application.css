@@ -291,7 +291,26 @@ dialog img { object-fit: contain; max-height: calc(100dvh - 220px) }
   aspect-ratio: 1122/728; container-type: inline-size; user-select: none
 }
 .wall[data-scene=bed] { background-position: center bottom; aspect-ratio: 1122/669 }
-.wall[data-scene=photo] { background-size: 100% 100% }
+.wall[data-scene=side] { aspect-ratio: 3 / 2 }
+.wall[data-scene=photo] { width: calc(100% - 40px); margin-block: 16px; overflow: visible; background-size: 100% 100% }
+.projection-window { position: absolute; inset: 0; overflow: clip }
+.wall-plane { position: absolute; top: 0; left: 0; transform-origin: 0 0; container-type: inline-size }
+.wall-grid {
+  position: absolute; inset: 0; outline: 2px solid white; outline-offset: -2px;
+  box-shadow: inset 0 0 0 4px #19489799;
+  background: linear-gradient(90deg, #ffffffbf 1px, #2448b488 1px 2px, transparent 2px) 0 0 / 25% 100%,
+              linear-gradient(#ffffffbf 1px, #2448b488 1px 2px, transparent 2px) 0 0 / 100% 25%;
+  pointer-events: none
+}
+#interior .corners button {
+  position: absolute; transform: translate(-50%, -50%); width: 40px; height: 40px;
+  touch-action: none; cursor: move; background: none; display: grid; place-items: center
+}
+.corners button::before {
+  content: ""; width: 15px; height: 15px; border: 3px solid white; border-radius: 50%;
+  background: #2448b4; box-shadow: 0 1px 6px #0009
+}
+.corners button:active::before, .corners button:focus-visible::before { background: #e05124 }
 #interior img {
   position: absolute; max-height: none; transform: translate(-50%, -50%); cursor: grab; touch-action: none;
   object-fit: contain; box-shadow: .13cqw .25cqw .4cqw #24150855, .45cqw .85cqw 1.3cqw #24150844;
@@ -311,7 +330,21 @@ dialog img { object-fit: contain; max-height: calc(100dvh - 220px) }
 }
 .room-options input { width: 90px }
 .room-options small { display: block; margin-top: 5px; text-wrap: pretty }
-#calibrate { margin-bottom: 14px; font-size: 14px }
+#calibrate { margin: 6px 0 12px; font-size: 14px; border-top: 1px solid #747b7144; padding-top: 10px }
+#calibrate .tools { margin-bottom: 8px }
+#calibrate .angles { margin-top: 10px }
+#calibrate .angles button { padding: 6px 12px; font-size: 13px; min-height: 36px }
+#interior #adjust-wall { background: var(--accent); color: var(--on-accent) }
+.dimensions { display: flex; gap: 14px; flex-wrap: wrap }
+.dimensions input { margin-left: 4px }
+@media (max-width: 540px) {
+  .dimensions { flex-wrap: nowrap }
+  .dimensions input { margin: 4px 0 0; width: 100%; font-size: 16px }
+  #calibrate .angles { flex-wrap: nowrap; gap: 4px }
+  #calibrate .angles button { padding: 6px 8px; font-size: 12px; border-radius: 12px }
+  #interior .room-options > .tools { gap: 5px }
+  #interior .room-options > .tools button { padding: 6px 8px; min-height: 38px; font-size: 12px }
+}
 @media(max-width: 640px) {
   .room-options { padding: 14px 12px }
   #interior .tools label { margin-left: 0 }
