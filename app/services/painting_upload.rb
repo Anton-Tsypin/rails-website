@@ -2,6 +2,7 @@ require "open3"
 
 class PaintingUpload
   class Invalid < StandardError; end
+  class Unavailable < StandardError; end
 
   def initialize(file)
     @file = file
@@ -31,5 +32,8 @@ class PaintingUpload
       raise Invalid unless ok.success?
       { preview: File.binread(preview), thumbnail: File.binread(thumb) }
     end
+  rescue SystemCallError => e
+    Rails.logger.error("Image processing unavailable: #{e.class}")
+    raise Unavailable
   end
 end

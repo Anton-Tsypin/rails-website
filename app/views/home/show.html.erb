@@ -16,6 +16,7 @@
       <button hidden id="copy" aria-live="polite">Скопировать ссылку</button>
     </div>
   </nav>
+  <%= render "home/save_warning" %>
   <article>
     <%= link_to image_tag(preview_path(@work), alt: @work.description), preview_path(@work), class: "full" %>
     <div>
@@ -33,7 +34,7 @@
           <div><dt><%= label %></dt><dd><%= value %></dd></div>
         <% end %>
       </dl>
-      <h2 class="work-price"><%= @design.fill(:price, @work) %></h2>
+      <h2 class="work-price"><%= @design.captions_for(@work)[:price] %></h2>
       <div class="tools"><button hidden id="try-room" aria-haspopup="dialog"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 10 12 2l10 8M4 9v12h16V9M9 10h6v6H9z"/></svg>Примерить в интерьере</button></div>
 
       <% if @work.demo? %>

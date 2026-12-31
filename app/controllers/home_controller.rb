@@ -1,4 +1,6 @@
 class HomeController < ApplicationController
+  include GalleryListing
+
   rate_limit to: 80, within: 1.minute, only: :interest, store: ActiveSupport::Cache::MemoryStore.new
 
   def interest
@@ -10,12 +12,7 @@ class HomeController < ApplicationController
   end
 
   def index
-    @works = Painting.visible
-    @exhibitions = @works.map(&:exhibition).reject(&:blank?).uniq
-    if @exhibitions.include?(params[:exhibition])
-      @exhibition = params[:exhibition]
-      @works = @works.select { |item| item.exhibition == @exhibition }
-    end
+    load_gallery(params[:exhibition])
     @design = GallerySetting.current
   end
 
@@ -26,11 +23,19 @@ class HomeController < ApplicationController
   end
 
   def image
-    work = Painting.visible.find(params[:id])
+    work = Painting.visible.select(:id, :demo_id, :updated_at).find(params[:id])
     return head :not_found if work.demo?
-    return unless stale?(etag: [work, params[:variant]], public: true)
+
+    # Revalidate visibility on each request. Flash messages and page templates
+    # must not change the validator for the same WebP file.
+    expires_in 0, public: true, must_revalidate: true
+    response.weak_etag = [work, params[:variant]]
+    return head :not_modified if request.fresh?(response)
 
     field = params[:variant] == "thumbnail" ? :thumbnail : :preview
-    send_data PaintingImage.where(painting: work).pick(field), type: "image/webp", disposition: "inline"
+    data = PaintingImage.where(painting_id: work.id).pick(field)
+    return head :not_found unless data
+
+    send_data data, type: "image/webp", disposition: "inline"
   end
 end

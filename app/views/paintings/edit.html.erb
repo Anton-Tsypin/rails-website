@@ -3,7 +3,16 @@
 <main class="studio catalog">
   <%= render "nav", title: title %>
   <% if @painting.errors.any? %>
-    <p role="alert"><%= @painting.errors[:image].first || "Проверьте поля и размер холста, например 60 × 80. Цена указывается в целых рублях." %></p>
+    <p role="alert">
+      <% if @painting.errors[:image].any? %>
+        <%= @painting.errors[:image].first %>
+      <% elsif @painting.errors[:size].any? %>
+        Введите ширину и высоту холста в сантиметрах, например 60 × 80. Оба размера должны быть больше нуля.
+      <% else %>
+        Проверьте выделенные поля. Цену укажите в целых рублях, год — четырьмя цифрами.
+      <% end %>
+      <% if @reselect_image %>После исправления выберите изображение заново.<% end %>
+    </p>
   <% end %>
   <%= form_with model: @painting, class: "painting-editor" do |f| %>
     <div class="panel">

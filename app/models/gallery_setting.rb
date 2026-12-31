@@ -44,6 +44,16 @@ class GallerySetting < ApplicationRecord
     end
   end
 
+  def validation_hint
+    return "Проверьте адрес электронной почты." if errors[:contact_email].any?
+    return "Введите имя пользователя Telegram без ссылки, например @artist." if errors[:telegram].any?
+    if (errors.attribute_names & %i[heading price details viewer]).any?
+      return "В шаблонах используйте поля из списка. Проверьте количество строк и заполните название и подпись при увеличении."
+    end
+
+    "Проверьте значения полей и длину текста."
+  end
+
   def self.current
     find_or_initialize_by(id: 1)
   end
@@ -54,10 +64,12 @@ class GallerySetting < ApplicationRecord
     ActiveSupport::NumberHelper.number_to_delimited(work.price, delimiter: " ") + " ₽"
   end
 
-  def fill(key, work)
+  def captions_for(work)
     values = { "название" => work.name, "жанр" => work.genre, "стиль" => work.style,
       "размер" => "#{work.size} см", "краски" => work.paint.downcase,
       "цена" => price_label(work) }
-    self[key].to_s.gsub(TOKEN) { values.fetch($1) }
+    %i[heading price details viewer].index_with do |key|
+      self[key].to_s.gsub(TOKEN) { values.fetch($1) }
+    end
   end
 end

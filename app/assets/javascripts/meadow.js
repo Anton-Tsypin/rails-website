@@ -147,7 +147,7 @@
   }
 
   function wake() {
-    if (!frame && !paused && !document.hidden) frame = requestAnimationFrame(tick)
+    if (flock?.length && !frame && !paused && !document.hidden) frame = requestAnimationFrame(tick)
   }
 
   function reset() {
@@ -193,5 +193,4 @@
   observer.observe(meadow)
   observer.observe(header.querySelector(".identity"))
   setPaused(paused)
-  layout()
 })()

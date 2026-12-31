@@ -1,4 +1,6 @@
 class AdminController < StudioController
+  include GalleryListing
+
   skip_before_action :require_admin, only: %i[login create]
   rate_limit to: 8, within: 5.minutes, only: :create,
     store: ActiveSupport::Cache::MemoryStore.new,
@@ -38,11 +40,11 @@ class AdminController < StudioController
     @design = GallerySetting.current
     @design.assign_attributes(params.expect(design: GallerySetting::FIELDS))
     unless @design.valid?
-      return render plain: "Проверьте настройки. Шаблоны допускают только поля из списка и указанное число строк.", status: 422 if params[:preview]
+      return render plain: @design.validation_hint, status: 422 if params[:preview]
       return render :edit, status: 422
     end
     if params[:preview]
-      @works = Painting.visible
+      load_gallery
       render "home/index"
     else
       @design.save!

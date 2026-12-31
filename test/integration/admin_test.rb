@@ -33,9 +33,12 @@ class AdminTest < ActionDispatch::IntegrationTest
     get admin_path
     assert_response :success
     assert_select "form#editor"
+    Painting.visible.first.update!(exhibition: "Город")
     design = { title: "Этюды", details: "{{жанр}} · {{стиль}}", flock: "0", filters: "0" }
     post admin_path, params: { design: design, preview: "1" }
     assert_select "h1", "Этюды"
+    assert_select ".exhibitions a", "Город"
+    assert_includes response.headers["Cache-Control"], "no-store"
     assert_empty GallerySetting.all
     post admin_path, params: { design: design }
     assert_redirected_to admin_path
@@ -108,6 +111,11 @@ class AdminTest < ActionDispatch::IntegrationTest
     assert_response :not_found
     get original_painting_path(work)
     assert_equal file.binread, response.body.b
+    assert_includes response.headers["Cache-Control"], "no-store"
+    get thumbnail_painting_path(work)
+    assert_response :success
+    assert_equal work.painting_image.thumbnail, response.body.b
+    assert_includes response.headers["Cache-Control"], "no-store"
     get edit_painting_path(work)
     assert_response :success
     patch painting_path(work), params: { painting: { name: "Проба 2", published: "1", year: 2025, story: "Про море", availability: "available" } }
@@ -118,6 +126,12 @@ class AdminTest < ActionDispatch::IntegrationTest
     get art_path(work, "preview")
     assert_equal "image/webp", response.media_type
     assert_not_equal file.binread, response.body.b
+    etag = response.headers.fetch("ETag")
+    get art_path(work, "preview"), headers: { "If-None-Match" => etag }
+    assert_response :not_modified
+    get art_path(work, "thumbnail"), headers: { "If-None-Match" => etag }
+    assert_response :success
+    assert_equal work.painting_image.thumbnail, response.body.b
     post admin_path, params: { design: { telegram: "../bad", contact_email: "bad" } }
     assert_response :unprocessable_content
     post admin_path, params: { design: { artist_name: "Тест", bio: "Автор", telegram: "@artist", contact_email: "paint@example.org" } }
@@ -144,6 +158,9 @@ class AdminTest < ActionDispatch::IntegrationTest
     patch painting_path(work), params: { painting: { image: file_fixture_upload(other, "image/png") } }
     assert_redirected_to paintings_path
     assert_not_equal original, work.reload.storage_key
+    get art_path(work, "preview"), headers: { "If-None-Match" => etag }
+    assert_response :success
+    assert_equal PaintingImage.find_by!(painting: work).preview, response.body.b
     get original_painting_path(work)
     assert_equal other.binread, response.body.b
     get confirm_painting_path(work)
@@ -153,5 +170,30 @@ class AdminTest < ActionDispatch::IntegrationTest
     assert_not Painting.exists?(work.id)
     assert_not PaintingImage.exists?(painting_id: work.id)
     assert_not Rails.root.join("storage/test/originals", work.storage_key).exist?
+  end
+
+  test "stale edits are rejected before processing a replacement" do
+    sign_in
+    work = Painting.visible.first
+    version = work.lock_version
+    work.update!(name: "Сохранённое название")
+    file = file_fixture_upload(Rails.root.join("Gemfile"), "image/png")
+    patch painting_path(work), params: { painting: { name: "Старая версия", lock_version: version, image: file } }
+    assert_redirected_to paintings_path
+    assert_equal "Сохранённое название", work.reload.name
+    assert work.demo?
+  end
+
+  test "validation points to the problem and keeps the entered data" do
+    sign_in
+    post admin_path, params: { design: { telegram: "not a handle" } }
+    assert_response :unprocessable_content
+    assert_select "[role=alert]", /Telegram/
+    post paintings_path, params: { painting: { name: "Пейзаж", size: "0 × 20",
+      image: file_fixture_upload(Rails.root.join("public/icon.png"), "image/png") } }
+    assert_response :unprocessable_content
+    assert_select "[role=alert]", /ширину и высоту/
+    assert_select "[role=alert]", /выберите изображение заново/
+    assert_select "input[name='painting[name]'][value='Пейзаж']"
   end
 end

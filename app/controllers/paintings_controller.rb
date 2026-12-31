@@ -8,7 +8,7 @@ class PaintingsController < StudioController
   end
 
   def index
-    @paintings = Painting.recent
+    @paintings = Painting.recent.load
   end
 
   def new
@@ -27,10 +27,16 @@ class PaintingsController < StudioController
   def update
     values = params.expect(painting: %i[name genre size paint style description price year exhibition story availability published image lock_version])
     image = values.delete(:image)
+    if @painting.persisted? && values.key?(:lock_version) && values[:lock_version].to_s != @painting.lock_version.to_s
+      raise ActiveRecord::StaleObjectError.new(@painting, "update")
+    end
     @painting.assign_attributes(values)
     @painting.valid?
     @painting.errors.add(:image, "Выберите файл изображения.") if @painting.new_record? && !image
-    return render :edit, status: 422 if @painting.errors.any?
+    if @painting.errors.any?
+      @reselect_image = image.present?
+      return render :edit, status: 422
+    end
 
     old_key = @painting.storage_key
     if image
@@ -44,7 +50,7 @@ class PaintingsController < StudioController
       Painting.transaction do
         @painting.save!
         if image
-          record = PaintingImage.find_or_initialize_by(painting: @painting)
+          record = PaintingImage.select(:id, :painting_id).find_or_initialize_by(painting: @painting)
           record.update!(copies)
         end
       end
@@ -54,6 +60,9 @@ class PaintingsController < StudioController
     end
     remove_original(old_key) if image
     redirect_to paintings_path, notice: "Картина сохранена.", status: :see_other
+  rescue PaintingUpload::Unavailable, OriginalStore::Unavailable
+    @painting.errors.add(:image, "Не удалось сохранить файл. Выберите его снова и повторите попытку позже.")
+    render :edit, status: :service_unavailable
   rescue PaintingUpload::Invalid
     @painting.errors.add(:image, "Нужен JPEG, PNG или WebP до 15 МБ и 40 мегапикселей.")
     render :edit, status: 422
@@ -70,7 +79,10 @@ class PaintingsController < StudioController
 
   def thumbnail
     return head :not_found if @painting.demo?
-    send_data @painting.painting_image.thumbnail, type: "image/webp", disposition: "inline"
+    data = PaintingImage.where(painting_id: @painting.id).pick(:thumbnail)
+    return head :not_found unless data
+
+    send_data data, type: "image/webp", disposition: "inline"
   end
 
   def confirm

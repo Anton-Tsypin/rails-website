@@ -38,4 +38,40 @@ class HomeTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "Демо"
     assert_select ".contact", count: 0
   end
+
+  test "only the page's theme can use an inline style and room photos are allowed" do
+    get root_path
+    policy = response.headers.fetch("Content-Security-Policy")
+    nonce = css_select("style[nonce]").first["nonce"]
+    assert_not_empty nonce
+    assert_includes policy, "style-src 'self' 'nonce-#{nonce}'"
+    assert_includes policy, "script-src 'self'"
+    assert_includes policy, "img-src 'self' blob:"
+    assert_includes policy, "frame-ancestors 'self'"
+    refute_includes policy, "unsafe-inline"
+    get artwork_path(Painting.visible.first)
+    refute_includes response.headers.fetch("Content-Security-Policy"), nonce
+  end
+
+  test "missing web copies return 404 on both public image routes" do
+    work = Painting.visible.first
+    work.update!(demo_id: nil)
+    %w[preview thumbnail].each do |variant|
+      get art_path(work, variant)
+      assert_response :not_found
+    end
+  end
+
+  test "cached image validators never bypass unpublishing" do
+    work = Painting.visible.first
+    work.update!(demo_id: nil)
+    PaintingImage.create!(painting: work, preview: "preview", thumbnail: "thumb")
+    get art_path(work, "preview")
+    assert_response :success
+    assert_includes response.headers["Cache-Control"], "must-revalidate"
+    etag = response.headers.fetch("ETag")
+    work.update!(published: false)
+    get art_path(work, "preview"), headers: { "If-None-Match" => etag }
+    assert_response :not_found
+  end
 end

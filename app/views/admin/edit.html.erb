@@ -10,7 +10,7 @@
     <%= button_to "Выйти", admin_logout_path, method: :delete %>
   </nav>
   <% if notice %><p role="status"><%= notice %></p><% end %>
-  <% if @design.errors.any? %><p role="alert">Проверьте значения полей и шаблоны. Изменения не сохранены.</p><% end %>
+  <% if @design.errors.any? %><p role="alert"><%= @design.validation_hint %> Изменения не сохранены.</p><% end %>
   <% if GallerySetting.connection.adapter_name == "SQLite" %>
     <p class="warning">Временное хранилище. На Render после перезапуска настройки могут пропасть. Скачайте копию после публикации.</p>
   <% end %>
@@ -48,7 +48,7 @@
         </div>
         <label>Шрифт<%= f.select :font, [["Гротеск","sans"],["С засечками","serif"],["Моноширинный","mono"]] %></label>
       </details>
-      <details>
+      <details <%= "open" if @design.errors.any? %>>
         <summary>Шаблоны подписей</summary>
         <p>Можно менять порядок полей и добавлять текст. Нажмите на поле ниже, чтобы вставить его в последний выбранный шаблон.</p>
         <% GallerySetting::TAGS.each do |tag| %>

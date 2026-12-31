@@ -57,28 +57,30 @@
       </div>
     </div>
   </div>
+  <%= render "home/save_warning" %>
   <% if @works.empty? %><p>Скоро здесь появятся работы.</p><% end %>
   <p id="empty" hidden role="status">В этой подборке пока нет работ. Нажмите на сердце рядом с картиной, чтобы сохранить её в этом браузере.</p>
   <section aria-label="Картины">
     <% @works.each_with_index do |work, i| %>
+      <% captions = @design.captions_for(work) %>
       <article class="piece">
         <a href="<%= artwork_path(work) %>" data-image="<%= preview_path(work) %>" data-demo="<%= work.demo? %>" data-genre="<%= work.genre %>">
           <span class="canvas">
             <%= image_tag work.demo_file || art_path(work, "thumbnail", v: work.lock_version), class: "gallery-piece", alt: work.description, width: 506, height: 506, loading: i < 4 ? "eager" : "lazy" %>
           </span>
           <span class="caption">
-            <strong><%= @design.fill(:heading, work) %></strong>
-            <% @design.fill(:details, work).lines.each do |line| %>
+            <strong><%= captions[:heading] %></strong>
+            <% captions[:details].lines.each do |line| %>
               <small><%= line.strip %></small>
             <% end %>
             <span class="price-line">
-              <b><%= @design.fill(:price, work) %></b>
+              <b><%= captions[:price] %></b>
               <% if work.demo? %><span class="demo-label" title="Создано ИИ. Цена условная.">Демо ИИ</span><% end %>
             </span>
           </span>
           <template>
             <span class="caption">
-              <% @design.fill(:viewer, work).lines.each_with_index do |line, n| %>
+              <% captions[:viewer].lines.each_with_index do |line, n| %>
                 <%= content_tag(n.zero? ? :strong : :small, line.strip) %>
               <% end %>
             </span>
@@ -108,6 +110,7 @@
 <dialog aria-labelledby="caption">
   <button class="close" aria-label="Закрыть" autofocus>×</button>
   <img alt="">
+  <p hidden id="image-error" role="status">Изображение не загрузилось. Откройте страницу картины или попробуйте ещё раз.</p>
   <div class="controls">
     <button aria-label="Предыдущая работа">←</button>
     <div aria-live="polite"><div id="caption"></div><small class="counter"></small><a id="more">О картине</a></div>

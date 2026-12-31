@@ -32,4 +32,17 @@ class ExhibitionTest < ActionDispatch::IntegrationTest
     post interest_path(work), params: { event: "view" }
     assert_equal 1, work.reload.views_count
   end
+
+  test "exhibitions stay ordered and unknown names fall back to the full gallery" do
+    first, second, third = Painting.visible.first(3)
+    first.update!(exhibition: "Зима")
+    second.update!(exhibition: "Лето")
+    third.update!(exhibition: "Зима")
+    get root_path(exhibition: "Зима")
+    assert_equal ["Вся галерея", "Зима", "Лето"], css_select(".exhibitions a").map(&:text)
+    assert_select "a[data-genre]", count: 2
+    get root_path(exhibition: "Другая")
+    assert_select "a[data-genre]", count: Painting.visible.count
+    assert_select ".exhibitions [aria-current]", "Вся галерея"
+  end
 end

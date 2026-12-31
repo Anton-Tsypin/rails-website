@@ -2,6 +2,7 @@
   const key = "gallery.saved"
   const buttons = [...document.querySelectorAll("[data-save]")]
   const toggle = document.querySelector("#saved")
+  const warning = document.querySelector("#save-warning")
   function count(id, event) {
     const token = document.querySelector('meta[name="csrf-token"]')?.content
     if (!token || window.top !== window) return
@@ -14,10 +15,16 @@
   if (!toggle && buttons.length) count(buttons[0].dataset.save, "view")
 
   let saved = new Set()
-  function refresh() {
+  let memoryOnly = false
+  function readSaved() {
+    if (memoryOnly) return
     try {
-      saved = new Set(JSON.parse(localStorage.getItem(key) || "[]"))
-    } catch { /* Keep the current selection in memory. */ }
+      const ids = JSON.parse(localStorage.getItem(key) || "[]")
+      if (Array.isArray(ids)) saved = new Set(ids.filter(id => typeof id === "string"))
+    } catch { /* Invalid or unavailable storage. Keep the current selection. */ }
+  }
+
+  function refresh() {
     for (const button of buttons) {
       button.hidden = false
       button.setAttribute("aria-pressed", saved.has(button.dataset.save))
@@ -30,18 +37,29 @@
   }
   for (const button of buttons) {
     button.onclick = () => {
+      readSaved()
       const id = button.dataset.save
       if (!saved.delete(id)) {
         saved.add(id)
         count(id, "save")
       }
-      try { localStorage.setItem(key, JSON.stringify([...saved])) } catch {}
+      try {
+        localStorage.setItem(key, JSON.stringify([...saved]))
+        memoryOnly = false
+      } catch {
+        memoryOnly = true
+      }
+      warning.hidden = !memoryOnly
       refresh()
     }
   }
-  window.addEventListener("pageshow", refresh)
-  window.addEventListener("storage", refresh)
-  refresh()
+  function sync() {
+    readSaved()
+    refresh()
+  }
+  window.addEventListener("pageshow", event => { if (event.persisted) sync() })
+  window.addEventListener("storage", event => { if (!event.key || event.key === key) sync() })
+  sync()
 
   const copy = document.querySelector("#copy")
   if (copy) {
